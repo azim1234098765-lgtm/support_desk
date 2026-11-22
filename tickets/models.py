@@ -1,4 +1,4 @@
-from accounts.models import User
+from django.conf import settings
 from django.db import models
 
 
@@ -37,7 +37,7 @@ class Ticket(models.Model):
       verbose_name='Статус',
   )
   author = models.ForeignKey(
-      User,
+      settings.AUTH_USER_MODEL,
       on_delete=models.CASCADE,
       related_name='tickets',
       verbose_name='Автор',
@@ -66,7 +66,9 @@ class Comment(models.Model):
       verbose_name='Обращение',
   )
   author = models.ForeignKey(
-      User, on_delete=models.CASCADE, verbose_name='Автор комментария'
+      settings.AUTH_USER_MODEL,
+      on_delete=models.CASCADE,
+      verbose_name='Автор комментария',
   )
   text = models.TextField(verbose_name='Текст комментария')
   created_at = models.DateTimeField(
