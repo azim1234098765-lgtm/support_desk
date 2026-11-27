@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Support Desk AI — Jarvis</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #111827;
+      --surface-2: #1a2234;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #a855f7;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+
+    body {
+      background:
+        radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.16), transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.14), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .auth-card {
+      background: rgba(17, 24, 39, 0.9);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      padding: 36px;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .auth-card h2 {
+      font-size: 24px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #fff, #c4b5fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .auth-sub { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input::placeholder, textarea::placeholder { color: #64748b; }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s, opacity 0.2s, box-shadow 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.35);
+    }
+    .btn-primary:hover:not(:disabled) { opacity: 0.94; }
+
+    .btn-ai {
+      background: linear-gradient(135deg, #6366f1, #a855f7);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.35);
+    }
+    .btn-ai:hover:not(:disabled) { opacity: 0.94; }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover:not(:disabled) { background: #243049; }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+    .btn-danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.24); }
+
+    .error-box {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    .navbar {
+      background: rgba(17, 24, 39, 0.82);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .navbar-brand { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 12px; }
+
+    .role-badge {
+      background: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      color: #c7d2fe;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .navbar-actions { display: flex; align-items: center; gap: 10px; }
+
+    .main-layout {
+      max-width: 1320px;
+      margin: 26px auto;
+      padding: 0 22px;
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 920px) { .main-layout { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: rgba(17, 24, 39, 0.86);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .panel-header h3 { font-size: 16px; font-weight: 600; }
+
+    .filters { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+
+    .ticket-list { display: flex; flex-direction: column; gap: 10px; max-height: 65vh; overflow-y: auto; padding-right: 4px; }
+
+    .ticket-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.12s, background 0.2s;
+    }
+    .ticket-item:hover { border-color: rgba(99, 102, 241, 0.5); transform: translateY(-1px); }
+    .ticket-item.active {
+      border-color: var(--accent);
+      background: rgba(99, 102, 241, 0.14);
+    }
+
+    .ticket-item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .ticket-title { font-weight: 600; font-size: 14px; }
+
+    .status-pill { font-size: 11px; padding: 3px 9px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
+    .status-new { background: rgba(59, 130, 246, 0.18); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35); }
+    .status-in_progress { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .status-resolved { background: rgba(34, 197, 94, 0.18); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35); }
+
+    .ticket-meta { font-size: 12px; color: var(--muted); }
+
+    .detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+    }
+
+    .detail-desc {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 16px;
+      border-radius: 12px;
+      line-height: 1.6;
+      margin-bottom: 20px;
+      white-space: pre-wrap;
+      color: #e2e8f0;
+    }
+
+    .ai-box {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(168, 85, 247, 0.12));
+      border: 1px solid rgba(168, 85, 247, 0.32);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 22px;
+    }
+    .ai-box h4 { color: #d8b4fe; margin-bottom: 12px; font-size: 15px; }
+
+    .ai-reply {
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 12px;
+      font-size: 14px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      color: #f8fafc;
+    }
+
+    .comments-list { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
+
+    .comment-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+    }
+
+    .comment-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .jarvis-drawer {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      width: 390px;
+      max-width: calc(100vw - 48px);
+      background: var(--surface);
+      border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      overflow: hidden;
+      z-index: 100;
+    }
+
+    .jarvis-header {
+      background: linear-gradient(135deg, #4f46e5, #9333ea);
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+    }
+
+    .jarvis-messages {
+      height: 300px;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--bg);
+    }
+
+    .msg-bubble {
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      max-width: 85%;
+      white-space: pre-wrap;
+    }
+
+    .msg-user {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #fff;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-bot {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+
+    .jarvis-input {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    a { color: #a5b4fc; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+    const API_URL = 'http://127.0.0.1:8000/api';
+
+    function getTokens() {
+      return {
+        access: localStorage.getItem('access'),
+        refresh: localStorage.getItem('refresh'),
+      };
+    }
+
+    function setTokens(access, refresh) {
+      if (access) localStorage.setItem('access', access);
+      if (refresh) localStorage.setItem('refresh', refresh);
+    }
+
+    function clearTokens() {
+      localStorage.removeItem('access');
+      localStorage.removeItem('refresh');
+    }
+
+    async function refreshAccessToken() {
+      const { refresh } = getTokens();
+      if (!refresh) return null;
+      const res = await fetch(`${API_URL}/auth/token/refresh/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh }),
+      });
+      if (!res.ok) {
+        clearTokens();
+        return null;
+      }
+      const data = await res.json();
+      setTokens(data.access, null);
+      return data.access;
+    }
+
+    async function apiRequest(endpoint, options = {}) {
+      let { access } = getTokens();
+      const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+      if (access) headers['Authorization'] = `Bearer ${access}`;
+
+      let response = await fetch(`${API_URL}${endpoint}`, { ...options, headers });
+
+      if (response.status === 401 && access) {
+        const newAccess = await refreshAccessToken();
+        if (newAccess) {
+          headers['Authorization'] = `Bearer ${newAccess}`;
+          response = await fetch(`${API_URL}${endpoint}`, { ...options, headers });
+        }
+      }
+
+      if (response.status === 204) return null;
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.detail || data.error || Object.values(data).flat().join(', ') || 'Ошибка запроса');
+      }
+      return data;
+    }
+
+    function App() {
+      const [user, setUser] = useState(null);
+      const [authMode, setAuthMode] = useState('login');
+      const [authForm, setAuthForm] = useState({ username: '', email: '', password: '' });
+      const [authError, setAuthError] = useState('');
+      const [loadingAuth, setLoadingAuth] = useState(true);
+
+      const [categories, setCategories] = useState([]);
+      const [tickets, setTickets] = useState([]);
+      const [selectedTicket, setSelectedTicket] = useState(null);
+      const [comments, setComments] = useState([]);
+
+      const [statusFilter, setStatusFilter] = useState('');
+      const [searchQuery, setSearchQuery] = useState('');
+
+      const [showCreateModal, setShowCreateModal] = useState(false);
+      const [newTicket, setNewTicket] = useState({ title: '', description: '', category: '' });
+      const [commentText, setCommentText] = useState('');
+
+      const [aiQuestion, setAiQuestion] = useState('');
+      const [aiTicketReply, setAiTicketReply] = useState('');
+      const [aiTicketLoading, setAiTicketLoading] = useState(false);
+
+      const [chatOpen, setChatOpen] = useState(false);
+      const [chatInput, setChatInput] = useState('');
+      const [chatLoading, setChatLoading] = useState(false);
+      const [chatHistory, setChatHistory] = useState([
+        { sender: 'bot', text: 'Привет! Я Джарвис — ИИ-ассистент Support Desk. Чем помочь?' },
+      ]);
+
+      useEffect(() => {
+        (async () => {
+          const { access } = getTokens();
+          if (!access) {
+            setLoadingAuth(false);
+            return;
+          }
+          try {
+            const me = await apiRequest('/auth/me/');
+            setUser(me);
+          } catch {
+            clearTokens();
+          } finally {
+            setLoadingAuth(false);
+          }
+        })();
+      }, []);
+
+      useEffect(() => {
+        if (!user) return;
+        loadCategories();
+        loadTickets();
+      }, [user, statusFilter, searchQuery]);
+
+      async function loadCategories() {
+        try {
+          const data = await apiRequest('/categories/');
+          setCategories(Array.isArray(data) ? data : data.results || []);
+        } catch (e) { console.error(e); }
+      }
+
+      async function loadTickets() {
+        try {
+          const params = new URLSearchParams();
+          if (statusFilter) params.append('status', statusFilter);
+          if (searchQuery) params.append('search', searchQuery);
+          const q = params.toString() ? `?${params.toString()}` : '';
+          const data = await apiRequest(`/tickets/${q}`);
+          setTickets(Array.isArray(data) ? data : data.results || []);
+        } catch (e) { console.error(e); }
+      }
+
+      async function selectTicket(ticket) {
+        setSelectedTicket(ticket);
+        setAiTicketReply('');
+        setAiQuestion('');
+        try {
+          const data = await apiRequest(`/tickets/${ticket.id}/comments/`);
+          setComments(Array.isArray(data) ? data : data.results || []);
+        } catch (e) { console.error(e); }
+      }
+
+      async function handleAuthSubmit(e) {
+        e.preventDefault();
+        setAuthError('');
+        try {
+          if (authMode === 'register') {
+            await apiRequest('/auth/register/', {
+              method: 'POST',
+              body: JSON.stringify(authForm),
+            });
+          }
+          const tokens = await apiRequest('/auth/token/', {
+            method: 'POST',
+            body: JSON.stringify({ username: authForm.username, password: authForm.password }),
+          });
+          setTokens(tokens.access, tokens.refresh);
+          const me = await apiRequest('/auth/me/');
+          setUser(me);
+        } catch (err) {
+          setAuthError(err.message);
+        }
+      }
+
+      function handleLogout() {
+        clearTokens();
+        setUser(null);
+        setSelectedTicket(null);
+        setTickets([]);
+      }
+
+      async function handleCreateTicket(e) {
+        e.preventDefault();
+        try {
+          const created = await apiRequest('/tickets/', {
+            method: 'POST',
+            body: JSON.stringify({
+              title: newTicket.title,
+              description: newTicket.description,
+              category: newTicket.category || null,
+            }),
+          });
+          setNewTicket({ title: '', description: '', category: '' });
+          setShowCreateModal(false);
+          await loadTickets();
+          selectTicket(created);
+        } catch (err) { alert(err.message); }
+      }
+
+      async function handleStatusChange(newStatus) {
+        if (!selectedTicket) return;
+        try {
+          const updated = await apiRequest(`/tickets/${selectedTicket.id}/`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status: newStatus }),
+          });
+          setSelectedTicket(updated);
+          loadTickets();
+        } catch (err) { alert(err.message); }
+      }
+
+      async function handleDeleteTicket() {
+        if (!selectedTicket || !window.confirm('Удалить это обращение?')) return;
+        try {
+          await apiRequest(`/tickets/${selectedTicket.id}/`, { method: 'DELETE' });
+          setSelectedTicket(null);
+          loadTickets();
+        } catch (err) { alert(err.message); }
+      }
+
+      async function handleAddComment(e) {
+        e.preventDefault();
+        if (!commentText.trim() || !selectedTicket) return;
+        try {
+          await apiRequest(`/tickets/${selectedTicket.id}/comments/`, {
+            method: 'POST',
+            body: JSON.stringify({ text: commentText }),
+          });
+          setCommentText('');
+          selectTicket(selectedTicket);
+        } catch (err) { alert(err.message); }
+      }
+
+      async function handleAskTicketAI() {
+        if (!selectedTicket) return;
+        setAiTicketLoading(true);
+        setAiTicketReply('');
+        try {
+          const data = await apiRequest(`/tickets/${selectedTicket.id}/ai-assist/`, {
+            method: 'POST',
+            body: JSON.stringify({ question: aiQuestion }),
+          });
+          setAiTicketReply(data.reply);
+        } catch (err) {
+          setAiTicketReply(`Ошибка: ${err.message}`);
+        } finally {
+          setAiTicketLoading(false);
+        }
+      }
+
+      async function handleSendChat(e) {
+        e.preventDefault();
+        const text = chatInput.trim();
+        if (!text || chatLoading) return;
+        setChatHistory((prev) => [...prev, { sender: 'user', text }]);
+        setChatInput('');
+        setChatLoading(true);
+        try {
+          const data = await apiRequest('/ai/chat/', {
+            method: 'POST',
+            body: JSON.stringify({ message: text }),
+          });
+          setChatHistory((prev) => [...prev, { sender: 'bot', text: data.reply }]);
+        } catch (err) {
+          setChatHistory((prev) => [...prev, { sender: 'bot', text: `Ошибка: ${err.message}` }]);
+        } finally {
+          setChatLoading(false);
+        }
+      }
+
+      if (loadingAuth) return <div className="auth-wrapper">Загрузка...</div>;
+
+      if (!user) {
+        return (
+          <div className="auth-wrapper">
+            <div className="auth-card">
+              <h2>Support Desk AI</h2>
+              <p className="auth-sub">
+                {authMode === 'login' ? 'Войдите в систему поддержки' : 'Регистрация нового аккаунта'}
+              </p>
+              {authError && <div className="error-box">{authError}</div>}
+              <form onSubmit={handleAuthSubmit}>
+                <div className="form-group">
+                  <label>Логин (username)</label>
+                  <input required value={authForm.username} onChange={(e) => setAuthForm({ ...authForm, username: e.target.value })} />
+                </div>
+                {authMode === 'register' && (
+                  <div className="form-group">
+                    <label>Email</label>
+                    <input type="email" required value={authForm.email} onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })} />
+                  </div>
+                )}
+                <div className="form-group">
+                  <label>Пароль</label>
+                  <input type="password" required value={authForm.password} onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} />
+                </div>
+                <button className="btn btn-primary" style={{ width: '100%', marginTop: 8 }}>
+                  {authMode === 'login' ? 'Войти' : 'Зарегистрироваться'}
+                </button>
+              </form>
+              <p style={{ marginTop: 16, fontSize: 13, textAlign: 'center', color: 'var(--muted)' }}>
+                {authMode === 'login' ? 'Нет аккаунта? ' : 'Уже есть аккаунт? '}
+                <a href="#switch" onClick={(e) => { e.preventDefault(); setAuthMode(authMode === 'login' ? 'register' : 'login'); setAuthError(''); }}>
+                  {authMode === 'login' ? 'Регистрация' : 'Войти'}
+                </a>
+              </p>
+            </div>
+          </div>
+        );
+      }
+
+      const isManager = user.role === 'support_manager';
+
+      return (
+        <div>
+          <header className="navbar">
+            <div className="navbar-brand">
+              <span>Support Desk</span>
+              <span className="role-badge">
+                {user.username} • {isManager ? 'Менеджер поддержки' : 'Клиент'}
+              </span>
+            </div>
+            <div className="navbar-actions">
+              <button className="btn btn-ai" onClick={() => setChatOpen(!chatOpen)}>Чат с Джарвисом</button>
+              <button className="btn btn-secondary" onClick={handleLogout}>Выйти</button>
+            </div>
+          </header>
+
+          <main className="main-layout">
+            <section className="panel">
+              <div className="panel-header">
+                <h3>Обращения ({tickets.length})</h3>
+                <button className="btn btn-primary" onClick={() => setShowCreateModal(!showCreateModal)}>+ Новый</button>
+              </div>
+
+              {showCreateModal && (
+                <form onSubmit={handleCreateTicket} style={{ background: 'var(--surface-2)', padding: 14, borderRadius: 12, marginBottom: 16, border: '1px solid var(--border)' }}>
+                  <div className="form-group">
+                    <input placeholder="Тема обращения" required value={newTicket.title} onChange={(e) => setNewTicket({ ...newTicket, title: e.target.value })} />
+                  </div>
+                  <div className="form-group">
+                    <select value={newTicket.category} onChange={(e) => setNewTicket({ ...newTicket, category: e.target.value })}>
+                      <option value="">Без категории</option>
+                      {categories.map((cat) => <option key={cat.id} value={cat.id}>{cat.name}</option>)}
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <textarea rows="3" placeholder="Подробно опишите проблему..." required value={newTicket.description} onChange={(e) => setNewTicket({ ...newTicket, description: e.target.value })} />
+                  </div>
+                  <button className="btn btn-primary" style={{ width: '100%' }}>Создать тикет</button>
+                </form>
+              )}
+
+              <div className="filters">
+                <input placeholder="Поиск по заголовку и тексту..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+                <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+                  <option value="">Все статусы</option>
+                  <option value="new">Новое</option>
+                  <option value="in_progress">В работе</option>
+                  <option value="resolved">Решено</option>
+                </select>
+              </div>
+
+              <div className="ticket-list">
+                {tickets.length === 0 && <p style={{ color: 'var(--muted)', fontSize: 14 }}>Обращений пока нет.</p>}
+                {tickets.map((t) => (
+                  <div key={t.id} className={`ticket-item ${selectedTicket?.id === t.id ? 'active' : ''}`} onClick={() => selectTicket(t)}>
+                    <div className="ticket-item-top">
+                      <span className="ticket-title">#{t.id} {t.title}</span>
+                      <span className={`status-pill status-${t.status}`}>{t.status_display || t.status}</span>
+                    </div>
+                    <div className="ticket-meta">{t.category_name || 'Без категории'} • Автор: {t.author?.username}</div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section className="panel">
+              {!selectedTicket ? (
+                <div style={{ textAlign: 'center', padding: '70px 20px', color: 'var(--muted)' }}>
+                  Выберите обращение слева или создайте новое, чтобы увидеть детали и помощь Джарвиса.
+                </div>
+              ) : (
+                <div>
+                  <div className="detail-header">
+                    <div>
+                      <h2 style={{ fontSize: 20 }}>#{selectedTicket.id} — {selectedTicket.title}</h2>
+                      <p className="ticket-meta" style={{ marginTop: 6 }}>
+                        Категория: {selectedTicket.category_name || 'Без категории'} • Автор: {selectedTicket.author?.username}
+                      </p>
+                    </div>
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                      {isManager ? (
+                        <select value={selectedTicket.status} onChange={(e) => handleStatusChange(e.target.value)} style={{ width: 'auto' }}>
+                          <option value="new">Новое</option>
+                          <option value="in_progress">В работе</option>
+                          <option value="resolved">Решено</option>
+                        </select>
+                      ) : (
+                        <span className={`status-pill status-${selectedTicket.status}`}>{selectedTicket.status_display || selectedTicket.status}</span>
+                      )}
+                      {(isManager || selectedTicket.status === 'new') && (
+                        <button className="btn btn-danger" onClick={handleDeleteTicket}>Удалить</button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="detail-desc">{selectedTicket.description}</div>
+
+                  <div className="ai-box">
+                    <h4>Помощь Джарвиса ({isManager ? 'Анализ тикета и черновик ответа' : 'Пошаговая подсказка'})</h4>
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      <input placeholder="Дополнительный вопрос для Джарвиса (необязательно)..." value={aiQuestion} onChange={(e) => setAiQuestion(e.target.value)} />
+                      <button className="btn btn-ai" onClick={handleAskTicketAI} disabled={aiTicketLoading} style={{ whiteSpace: 'nowrap' }}>
+                        {aiTicketLoading ? 'Думает...' : 'Спросить ИИ'}
+                      </button>
+                    </div>
+                    {aiTicketReply && (
+                      <div>
+                        <div className="ai-reply">{aiTicketReply}</div>
+                        {isManager && (
+                          <button className="btn btn-secondary" style={{ marginTop: 10, fontSize: 12 }} onClick={() => setCommentText(aiTicketReply)}>
+                            Вставить в поле комментария
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  <h4>Комментарии ({comments.length})</h4>
+                  <div className="comments-list">
+                    {comments.length === 0 && <p style={{ color: 'var(--muted)', fontSize: 13 }}>Комментариев пока нет.</p>}
+                    {comments.map((c) => (
+                      <div key={c.id} className="comment-card">
+                        <div className="comment-head">
+                          <strong style={{ color: 'var(--text)' }}>
+                            {c.author?.username} {c.author?.role === 'support_manager' ? '(Поддержка)' : ''}
+                          </strong>
+                          <span>{new Date(c.created_at).toLocaleString()}</span>
+                        </div>
+                        <div style={{ fontSize: 14, whiteSpace: 'pre-wrap' }}>{c.text}</div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <form onSubmit={handleAddComment} style={{ display: 'flex', gap: 8, marginTop: 14 }}>
+                    <input placeholder="Написать комментарий..." value={commentText} onChange={(e) => setCommentText(e.target.value)} />
+                    <button className="btn btn-primary">Отправить</button>
+                  </form>
+                </div>
+              )}
+            </section>
+          </main>
+
+          {chatOpen && (
+            <div className="jarvis-drawer">
+              <div className="jarvis-header">
+                <span>Джарвис AI</span>
+                <button onClick={() => setChatOpen(false)} style={{ background: 'transparent', border: 'none', color: '#fff', fontSize: 20, cursor: 'pointer', lineHeight: 1 }}>×</button>
+              </div>
+              <div className="jarvis-messages">
+                {chatHistory.map((m, idx) => (
+                  <div key={idx} className={`msg-bubble ${m.sender === 'user' ? 'msg-user' : 'msg-bot'}`}>{m.text}</div>
+                ))}
+                {chatLoading && <div className="msg-bubble msg-bot">Джарвис печатает...</div>}
+              </div>
+              <form className="jarvis-input" onSubmit={handleSendChat}>
+                <input placeholder="Спросите Джарвиса..." value={chatInput} onChange={(e) => setChatInput(e.target.value)} />
+                <button className="btn btn-ai" disabled={chatLoading}>→</button>
+              </form>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
