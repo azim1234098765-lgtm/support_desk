@@ -30,8 +30,33 @@
       --body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--body); }
+    body[data-theme="neon"] {
+      --bg: #040711;
+      --bg-2: #0a1022;
+      --card: #101830;
+      --card-2: #162140;
+      --border: rgba(0, 212, 255, 0.42);
+      --border-soft: rgba(0, 212, 255, 0.22);
+      --accent: #00d4ff;
+      --accent-dark: #0077a3;
+      --glow: rgba(0, 212, 255, 0.38);
+    }
 
+    body[data-theme="light"] {
+      --bg: #f3f5f8;
+      --bg-2: #ffffff;
+      --card: #ffffff;
+      --card-2: #eef2f7;
+      --border: rgba(180, 25, 25, 0.26);
+      --border-soft: rgba(180, 25, 25, 0.14);
+      --text: #111318;
+      --muted: #5a6270;
+      --accent: #d91b1b;
+      --accent-dark: #9e1111;
+      --glow: rgba(217, 27, 27, 0.22);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--body); }
     html, body { max-width: 100%; overflow-x: hidden; }
 
     body {
@@ -45,24 +70,25 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    ::selection { background: var(--accent-dark); color: #fff; }
+    body[data-theme="light"] .detail-desc,
+    body[data-theme="light"] .comment-body,
+    body[data-theme="light"] .comment-head strong,
+    body[data-theme="light"] .section-title,
+    body[data-theme="light"] .panel-header h3 { color: var(--text); }
 
+    ::selection { background: var(--accent-dark); color: #fff; }
     *::-webkit-scrollbar { width: 6px; height: 6px; }
     *::-webkit-scrollbar-thumb { background: var(--accent-dark); border-radius: 6px; }
     *::-webkit-scrollbar-track { background: transparent; }
-
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-    /* ───────── Video background (dashboard only) ───────── */
     .video-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
       overflow: hidden;
       pointer-events: none;
-      background:
-        radial-gradient(ellipse at 50% 60%, rgba(160, 0, 0, 0.35), transparent 60%),
-        #050505;
+      background: radial-gradient(ellipse at 50% 60%, rgba(255, 32, 32, 0.22), transparent 65%), var(--bg);
     }
     .video-bg video {
       position: absolute;
@@ -70,17 +96,20 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      filter: brightness(1.25) contrast(1.08);
     }
     .video-overlay {
       position: absolute;
       inset: 0;
       background:
-        linear-gradient(180deg, rgba(5, 5, 5, 0.78), rgba(5, 5, 5, 0.6) 40%, rgba(5, 5, 5, 0.82)),
-        radial-gradient(circle at 50% 50%, transparent 30%, rgba(0, 0, 0, 0.55));
+        linear-gradient(180deg, rgba(5, 5, 5, 0.42), rgba(5, 5, 5, 0.25) 45%, rgba(5, 5, 5, 0.48)),
+        radial-gradient(circle at 50% 50%, transparent 40%, rgba(0, 0, 0, 0.32));
+    }
+    body[data-theme="light"] .video-overlay {
+      background: linear-gradient(180deg, rgba(243, 245, 248, 0.65), rgba(243, 245, 248, 0.55));
     }
     .app-shell { position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh; }
 
-    /* ───────── Auth ───────── */
     .auth-wrapper {
       min-height: 100vh;
       min-height: 100dvh;
@@ -91,7 +120,6 @@
       position: relative;
       overflow: hidden;
     }
-
     .loader-text {
       font-family: var(--display);
       letter-spacing: 0.3em;
@@ -100,7 +128,6 @@
       text-shadow: 0 0 14px var(--glow);
       animation: pulse 1.4s ease-in-out infinite;
     }
-
     .reactor {
       position: absolute;
       width: 820px;
@@ -113,12 +140,7 @@
       pointer-events: none;
       opacity: 0.5;
     }
-    .reactor i {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      border: 1px solid var(--border-soft);
-    }
+    .reactor i { position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--border-soft); }
     .reactor i:nth-child(1) { border-top-color: var(--accent); border-right-color: transparent; animation: spin 30s linear infinite; }
     .reactor i:nth-child(2) { inset: 12%; border-style: dashed; animation: spin 50s linear infinite reverse; }
     .reactor i:nth-child(3) { inset: 26%; border-bottom-color: var(--accent); border-left-color: transparent; animation: spin 40s linear infinite; }
@@ -131,345 +153,130 @@
       max-width: 880px;
       display: grid;
       grid-template-columns: 1.05fr 1fr;
-      background: linear-gradient(135deg, rgba(16, 16, 16, 0.92), rgba(24, 6, 6, 0.9));
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 24px;
       overflow: hidden;
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7), 0 0 60px rgba(160, 0, 0, 0.18);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
       backdrop-filter: blur(14px);
-      animation: rise 0.6s cubic-bezier(.2,.8,.2,1);
     }
     .auth-shell.is-register .auth-card { order: 1; }
     .auth-shell.is-register .auth-side { order: 2; }
     .auth-shell.is-login .auth-card { order: 2; }
     .auth-shell.is-login .auth-side { order: 1; }
-
-    .auth-card { padding: 38px 36px; background: rgba(21, 21, 21, 0.75); }
-
+    .auth-card { padding: 38px 36px; }
     .brand-mark {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-family: var(--display);
-      font-weight: 700;
-      font-size: 13px;
-      letter-spacing: 0.18em;
-      color: #fff;
+      display: inline-flex; align-items: center; gap: 10px;
+      font-family: var(--display); font-weight: 700; font-size: 13px; letter-spacing: 0.18em;
       margin-bottom: 22px;
     }
     .brand-dot {
-      width: 14px; height: 14px; border-radius: 50%;
-      border: 2px solid var(--accent);
-      box-shadow: 0 0 12px var(--glow), 0 0 8px var(--glow) inset;
-      position: relative;
+      width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--accent);
+      box-shadow: 0 0 12px var(--glow); position: relative;
     }
     .brand-dot::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--accent); }
 
     .auth-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--bg);
-      border: 1px solid var(--border-soft);
-      border-radius: 12px;
-      padding: 4px;
-      margin-bottom: 22px;
-      position: relative;
+      display: grid; grid-template-columns: 1fr 1fr;
+      background: var(--bg); border: 1px solid var(--border-soft); border-radius: 12px; padding: 4px; margin-bottom: 22px;
     }
     .auth-tab {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 10px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: color 0.25s, background 0.25s, box-shadow 0.25s;
+      background: transparent; border: none; color: var(--muted); padding: 10px;
+      border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
-    .auth-tab:hover { color: #fff; }
-    .auth-tab.active {
-      color: #fff;
-      background: linear-gradient(135deg, var(--accent-dark), var(--accent));
-      box-shadow: 0 4px 16px var(--glow);
-    }
-
-    .auth-card h2 {
-      font-family: var(--display);
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      color: var(--accent);
-      text-shadow: 0 0 22px var(--glow);
-      margin-bottom: 6px;
-    }
+    .auth-tab.active { color: #fff; background: linear-gradient(135deg, var(--accent-dark), var(--accent)); }
+    .auth-card h2 { font-family: var(--display); font-size: 24px; font-weight: 800; color: var(--accent); margin-bottom: 6px; }
     .auth-sub { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
-
     .auth-side {
-      padding: 38px 32px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 14px;
-      background:
-        radial-gradient(circle at 30% 80%, rgba(255, 32, 32, 0.28), transparent 60%),
-        radial-gradient(circle at 80% 10%, rgba(160, 0, 0, 0.3), transparent 55%);
+      padding: 38px 32px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; gap: 14px; background: var(--bg-2);
     }
-    .auth-side h3 { font-family: var(--display); font-size: 26px; font-weight: 700; letter-spacing: 0.03em; }
-    .auth-side p { color: #c9c9c9; font-size: 14px; line-height: 1.6; max-width: 280px; }
-    .auth-side .hint { margin-top: 22px; font-size: 13px; color: var(--muted); }
+    .auth-side h3 { font-family: var(--display); font-size: 24px; font-weight: 700; }
+    .auth-side p { color: var(--muted); font-size: 14px; line-height: 1.6; max-width: 280px; }
+    .auth-side .hint { margin-top: 16px; font-size: 13px; color: var(--muted); }
 
     .form-group { margin-bottom: 14px; }
-    .form-group label {
-      display: block;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 6px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
+    .form-group label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 6px; letter-spacing: 0.08em; text-transform: uppercase; }
     .pass-wrap { position: relative; }
     .pass-wrap input { padding-right: 44px; }
     .pass-toggle {
-      position: absolute;
-      right: 6px; top: 50%;
-      transform: translateY(-50%);
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 8px;
-      cursor: pointer;
-      transition: color 0.2s;
+      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      background: transparent; border: none; color: var(--muted); font-size: 11px; font-weight: 600; padding: 8px; cursor: pointer;
     }
-    .pass-toggle:hover { color: var(--accent); }
 
     input, select, textarea {
-      width: 100%;
-      padding: 12px 14px;
-      background: var(--bg-2);
-      border: 1px solid var(--border-soft);
-      color: var(--text);
-      border-radius: 10px;
-      font-size: 14px;
-      outline: none;
-      transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+      width: 100%; padding: 11px 14px; background: var(--bg-2); border: 1px solid var(--border-soft);
+      color: var(--text); border-radius: 10px; font-size: 14px; outline: none;
     }
     textarea { resize: vertical; min-height: 80px; }
-    select {
-      appearance: none;
-      -webkit-appearance: none;
-      cursor: pointer;
-      padding-right: 34px;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ff2020' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 12px center;
-    }
-    option { background: #151515; color: #fff; }
-    input::placeholder, textarea::placeholder { color: #5f5f5f; }
-    input:hover, select:hover, textarea:hover { border-color: var(--border); }
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--accent);
-      background: #0c0c0c;
-      box-shadow: 0 0 0 3px rgba(255, 32, 32, 0.16), 0 0 18px rgba(255, 32, 32, 0.12);
-    }
+    option { background: var(--card); color: var(--text); }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 
-    /* ───────── Buttons ───────── */
     .btn {
-      padding: 10px 16px;
-      border: none;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.15s, box-shadow 0.25s, background 0.25s, border-color 0.25s, opacity 0.2s;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      color: #fff;
-      position: relative;
-      overflow: hidden;
+      padding: 9px 14px; border: none; border-radius: 10px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: transform 0.15s, box-shadow 0.2s, background 0.2s, border-color 0.2s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: #fff;
     }
     .btn:active:not(:disabled) { transform: scale(0.97); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent-dark), var(--accent));
-      box-shadow: 0 6px 20px rgba(255, 32, 32, 0.25);
-    }
-    .btn-primary:hover:not(:disabled) { box-shadow: 0 8px 28px rgba(255, 32, 32, 0.45); transform: translateY(-1px); }
-
-    .btn-ai {
-      background: linear-gradient(135deg, #2a0505, var(--accent-dark));
-      border: 1px solid var(--accent);
-      box-shadow: 0 0 18px rgba(255, 32, 32, 0.22);
-    }
-    .btn-ai:hover:not(:disabled) { box-shadow: 0 0 26px rgba(255, 32, 32, 0.5); background: linear-gradient(135deg, var(--accent-dark), var(--accent)); }
-
-    .btn-secondary {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-    }
-    .btn-secondary:hover:not(:disabled) { border-color: var(--accent); box-shadow: 0 0 14px rgba(255, 32, 32, 0.2); }
-
-    .btn-ghost {
-      background: transparent;
-      border: 1px solid rgba(255, 255, 255, 0.85);
-    }
-    .btn-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.08); box-shadow: 0 0 16px rgba(255,255,255,0.12); }
-
-    .btn-danger {
-      background: rgba(255, 32, 32, 0.1);
-      color: #ff8a8a;
-      border: 1px solid rgba(255, 32, 32, 0.4);
-    }
-    .btn-danger:hover:not(:disabled) { background: rgba(255, 32, 32, 0.22); color: #fff; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent-dark), var(--accent)); }
+    .btn-ai { background: linear-gradient(135deg, #2a0505, var(--accent-dark)); border: 1px solid var(--accent); }
+    .btn-secondary { background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
+    .btn-secondary.active-tab { border-color: var(--accent); background: rgba(255, 32, 32, 0.18); }
+    .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: rgba(255, 32, 32, 0.14); color: #ff8a8a; border: 1px solid rgba(255, 32, 32, 0.4); }
 
     .error-box {
-      background: rgba(255, 32, 32, 0.1);
-      border: 1px solid rgba(255, 32, 32, 0.45);
-      color: #ff9a9a;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      margin-bottom: 14px;
-      animation: shake 0.35s;
+      background: rgba(255, 32, 32, 0.1); border: 1px solid rgba(255, 32, 32, 0.45);
+      color: #ff9a9a; padding: 10px 14px; border-radius: 10px; font-size: 13px; margin-bottom: 14px;
     }
 
-    /* ───────── Navbar ───────── */
     .navbar {
-      background: rgba(8, 8, 8, 0.78);
-      backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 28px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+      background: var(--bg-2); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border);
+      padding: 12px 24px; display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; position: sticky; top: 0; z-index: 20;
     }
-    .navbar::after {
-      content: '';
-      position: absolute;
-      left: 0; right: 0; bottom: -1px;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--accent), transparent);
-      opacity: 0.7;
-    }
-    .navbar-brand { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-    .navbar-title {
-      font-family: var(--display);
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: 0.16em;
-    }
+    .navbar-brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .navbar-title { font-family: var(--display); font-size: 14px; font-weight: 700; letter-spacing: 0.14em; }
     .role-badge {
-      background: rgba(255, 32, 32, 0.1);
-      border: 1px solid rgba(255, 32, 32, 0.4);
-      color: #ffb3b3;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+      background: rgba(255, 32, 32, 0.1); border: 1px solid var(--border);
+      color: var(--text); padding: 5px 12px; border-radius: 999px; font-size: 12px;
     }
-    .role-badge::before {
-      content: '';
-      width: 7px; height: 7px; border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
-      animation: pulse 2s ease-in-out infinite;
+    .navbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .theme-group { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .stat-pill {
+      background: var(--card); border: 1px solid var(--border-soft); color: var(--muted);
+      padding: 5px 10px; border-radius: 999px; font-size: 11px;
     }
-    .navbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
-    /* ───────── Layout / panels ───────── */
     .main-layout {
-      max-width: 1320px;
-      margin: 24px auto;
-      padding: 0 22px;
-      display: grid;
-      grid-template-columns: 380px minmax(0, 1fr);
-      gap: 22px;
-      align-items: start;
+      max-width: 1380px; margin: 20px auto; padding: 0 20px;
+      display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 20px; align-items: start;
     }
-    @media (max-width: 960px) { .main-layout { grid-template-columns: minmax(0, 1fr); padding: 0 14px; margin: 16px auto; } }
+    @media (max-width: 980px) { .main-layout { grid-template-columns: minmax(0, 1fr); padding: 0 14px; } }
 
     .panel {
-      background: rgba(16, 16, 16, 0.8);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 22px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(160, 0, 0, 0.08);
-      position: relative;
-      min-width: 0;
+      background: var(--card); backdrop-filter: blur(14px); border: 1px solid var(--border);
+      border-radius: 18px; padding: 20px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35); min-width: 0;
     }
-    .panel::before, .panel::after {
-      content: '';
-      position: absolute;
-      width: 18px; height: 18px;
-      border: 2px solid var(--accent);
-      pointer-events: none;
-      opacity: 0.8;
-    }
-    .panel::before { top: -1px; left: -1px; border-right: none; border-bottom: none; border-top-left-radius: 18px; }
-    .panel::after { bottom: -1px; right: -1px; border-left: none; border-top: none; border-bottom-right-radius: 18px; }
+    .panel + .panel { margin-top: 16px; }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
+    .panel-header h3 { font-family: var(--display); font-size: 12px; font-weight: 700; letter-spacing: 0.1em; }
+    .section-title { font-family: var(--display); font-size: 12px; font-weight: 700; letter-spacing: 0.1em; margin-bottom: 8px; }
 
-    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px; }
-    .panel-header h3 { font-family: var(--display); font-size: 13px; font-weight: 700; letter-spacing: 0.12em; }
-    .section-title { font-family: var(--display); font-size: 12px; font-weight: 700; letter-spacing: 0.12em; color: #fff; }
+    .scope-tabs, .calendar-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .calendar-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 12px; }
 
-    .create-form {
-      background: var(--card);
-      padding: 14px;
-      border-radius: 12px;
-      margin-bottom: 16px;
-      border: 1px solid var(--border);
-      animation: rise 0.3s ease;
-    }
+    .create-form { background: var(--bg-2); padding: 14px; border-radius: 12px; margin-bottom: 14px; border: 1px solid var(--border); }
+    .filters { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
 
-    .filters { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
-
-    .ticket-list { display: flex; flex-direction: column; gap: 10px; max-height: 62vh; overflow-y: auto; padding-right: 4px; }
-    @media (max-width: 960px) { .ticket-list { max-height: 45vh; } }
-
+    .ticket-list { display: flex; flex-direction: column; gap: 10px; max-height: 58vh; overflow-y: auto; padding-right: 4px; }
     .ticket-item {
-      background: var(--card);
-      border: 1px solid var(--border-soft);
-      border-radius: 12px;
-      padding: 14px;
-      cursor: pointer;
-      transition: border-color 0.25s, transform 0.2s, background 0.25s, box-shadow 0.25s;
-      position: relative;
+      background: var(--bg-2); border: 1px solid var(--border-soft); border-radius: 12px;
+      padding: 13px; cursor: pointer; transition: border-color 0.2s, transform 0.15s;
     }
-    .ticket-item::before {
-      content: '';
-      position: absolute;
-      left: 0; top: 12px; bottom: 12px;
-      width: 3px;
-      border-radius: 3px;
-      background: var(--accent);
-      transform: scaleY(0);
-      transition: transform 0.25s;
-    }
-    .ticket-item:hover { border-color: var(--border); transform: translateX(2px); background: var(--card-2); }
-    .ticket-item.active {
-      border-color: var(--accent);
-      background: linear-gradient(135deg, rgba(160, 0, 0, 0.25), var(--card));
-      box-shadow: 0 0 22px rgba(255, 32, 32, 0.15);
-    }
-    .ticket-item.active::before, .ticket-item:hover::before { transform: scaleY(1); }
-
+    .ticket-item:hover { border-color: var(--border); transform: translateX(2px); }
+    .ticket-item.active { border-color: var(--accent); box-shadow: 0 0 18px var(--glow); }
     .ticket-item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
     .ticket-title { font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
 
@@ -478,221 +285,84 @@
     .status-in_progress { background: rgba(245, 165, 36, 0.14); color: #f7c466; border: 1px solid rgba(245, 165, 36, 0.4); }
     .status-resolved { background: rgba(62, 207, 114, 0.12); color: #7fe0a3; border: 1px solid rgba(62, 207, 114, 0.38); }
 
-    .ticket-meta { font-size: 12px; color: var(--muted); }
-    .empty-note { color: var(--muted); font-size: 14px; }
-    .empty-state { text-align: center; padding: 70px 20px; color: var(--muted); line-height: 1.7; }
+    .ticket-meta { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .ticket-actions-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .empty-note { color: var(--muted); font-size: 13px; }
+    .empty-state { text-align: center; padding: 64px 20px; color: var(--muted); line-height: 1.7; }
     .empty-state .ring {
-      width: 64px; height: 64px; margin: 0 auto 18px;
-      border-radius: 50%;
-      border: 2px solid var(--accent-dark);
-      border-top-color: var(--accent);
-      box-shadow: 0 0 24px rgba(255, 32, 32, 0.2);
-      animation: spin 6s linear infinite;
+      width: 58px; height: 58px; margin: 0 auto 16px; border-radius: 50%;
+      border: 2px solid var(--accent-dark); border-top-color: var(--accent); animation: spin 6s linear infinite;
     }
 
     .detail-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 16px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+      border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 16px; flex-wrap: wrap;
     }
     .detail-header h2 { font-size: 20px; font-weight: 700; overflow-wrap: anywhere; }
     .detail-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-
     .detail-desc {
-      background: var(--card);
-      border: 1px solid var(--border-soft);
-      border-left: 3px solid var(--accent);
-      padding: 16px;
-      border-radius: 12px;
-      line-height: 1.65;
-      margin-bottom: 20px;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      color: #e8e8e8;
+      background: var(--bg-2); border: 1px solid var(--border-soft); border-left: 3px solid var(--accent);
+      padding: 15px; border-radius: 12px; line-height: 1.65; margin-bottom: 18px; white-space: pre-wrap;
     }
 
     .ai-box {
-      background: linear-gradient(135deg, rgba(160, 0, 0, 0.2), rgba(21, 21, 21, 0.9));
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      margin-bottom: 22px;
-      box-shadow: 0 0 30px rgba(255, 32, 32, 0.08) inset;
+      background: var(--bg-2); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; margin-bottom: 20px;
     }
-    .ai-box h4 {
-      color: var(--accent);
-      margin-bottom: 12px;
-      font-family: var(--display);
-      font-size: 12px;
-      letter-spacing: 0.1em;
-      line-height: 1.6;
-      text-shadow: 0 0 14px var(--glow);
-    }
+    .ai-box h4 { color: var(--accent); margin-bottom: 10px; font-family: var(--display); font-size: 12px; }
     .row { display: flex; gap: 8px; }
     @media (max-width: 560px) { .row.wrap-sm { flex-direction: column; } }
-
     .ai-reply {
-      background: var(--bg);
-      border-radius: 10px;
-      padding: 14px;
-      margin-top: 12px;
-      font-size: 14px;
-      line-height: 1.65;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      border: 1px solid var(--border-soft);
-      color: #f5f5f5;
-      animation: rise 0.35s ease;
+      background: var(--card); border-radius: 10px; padding: 14px; margin-top: 12px;
+      font-size: 14px; line-height: 1.65; white-space: pre-wrap; border: 1px solid var(--border-soft);
     }
 
-    .comments-list { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
-    .comment-card {
-      background: var(--card);
-      border: 1px solid var(--border-soft);
-      border-radius: 12px;
-      padding: 12px 16px;
-      transition: border-color 0.25s;
-    }
-    .comment-card:hover { border-color: var(--border); }
+    .comments-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+    .comment-card { background: var(--bg-2); border: 1px solid var(--border-soft); border-radius: 12px; padding: 12px 14px; }
     .comment-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-    .comment-head strong { color: #fff; }
-    .comment-body { font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+    .comment-body { font-size: 14px; white-space: pre-wrap; line-height: 1.55; }
 
-    /* ───────── Jarvis chat ───────── */
+    .dev-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+    .dev-card { background: var(--bg-2); border: 1px solid var(--border-soft); border-radius: 12px; padding: 12px; }
+    .dev-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .dev-tickets { margin-top: 8px; padding-left: 14px; font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+    .dev-ticket-link { color: var(--text); cursor: pointer; text-decoration: underline; }
+
     .jarvis-drawer {
-      position: fixed;
-      right: 24px;
-      bottom: 24px;
-      width: 400px;
-      max-width: calc(100vw - 32px);
-      background: rgba(10, 10, 10, 0.94);
-      backdrop-filter: blur(18px);
-      border-radius: 18px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 40px rgba(255, 32, 32, 0.18);
-      border: 1px solid var(--accent-dark);
-      overflow: hidden;
-      z-index: 100;
-      transform-origin: bottom right;
-      animation: drawerIn 0.28s cubic-bezier(.2,.8,.2,1) both;
+      position: fixed; right: 24px; bottom: 24px; width: 410px; max-width: calc(100vw - 32px);
+      background: var(--card); border-radius: 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      border: 1px solid var(--accent-dark); overflow: hidden; z-index: 100;
     }
-    .jarvis-drawer.closing { animation: drawerOut 0.22s ease-in both; }
-
     .jarvis-header {
-      background: linear-gradient(135deg, #1a0303, var(--accent-dark));
-      border-bottom: 1px solid var(--accent);
-      color: #fff;
-      padding: 14px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      background: linear-gradient(135deg, var(--accent-dark), var(--accent)); color: #fff;
+      padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
-    .jarvis-title { display: flex; align-items: center; gap: 12px; }
-    .jarvis-orb {
-      width: 28px; height: 28px; border-radius: 50%;
-      border: 2px solid var(--accent);
-      box-shadow: 0 0 14px var(--glow);
-      display: grid; place-items: center;
-      animation: pulse 2.4s ease-in-out infinite;
+    .jarvis-title { display: flex; align-items: center; gap: 10px; }
+    .jarvis-orb { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; }
+    .jarvis-name { font-family: var(--display); font-weight: 700; font-size: 13px; letter-spacing: 0.14em; }
+    .jarvis-state { font-size: 11px; opacity: 0.9; }
+    .jarvis-actions { display: flex; align-items: center; gap: 6px; }
+    .cmd-chip, .cmd-inline {
+      background: rgba(0, 0, 0, 0.25); border: 1px solid #fff; color: #fff;
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
-    .jarvis-orb::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle, #fff, var(--accent)); }
-    .jarvis-name { font-family: var(--display); font-weight: 700; font-size: 13px; letter-spacing: 0.16em; }
-    .jarvis-state { font-size: 11px; color: #ffb3b3; margin-top: 2px; }
-    .jarvis-close {
-      background: transparent; border: 1px solid transparent; color: #fff;
-      font-size: 22px; cursor: pointer; line-height: 1;
-      width: 34px; height: 34px; border-radius: 8px;
-      transition: background 0.2s, border-color 0.2s;
-    }
-    .jarvis-close:hover { background: rgba(0, 0, 0, 0.35); border-color: var(--accent); }
-
+    .jarvis-close { background: transparent; border: none; color: #fff; font-size: 22px; cursor: pointer; line-height: 1; }
     .jarvis-messages {
-      height: 320px;
-      overflow-y: auto;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      background:
-        radial-gradient(circle at 50% 0%, rgba(160, 0, 0, 0.14), transparent 60%),
-        var(--bg);
+      height: 290px; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: var(--bg);
     }
+    .msg-bubble { padding: 10px 14px; border-radius: 14px; font-size: 13px; line-height: 1.55; max-width: 88%; white-space: pre-wrap; }
+    .msg-user { background: linear-gradient(135deg, var(--accent-dark), var(--accent)); color: #fff; align-self: flex-end; }
+    .msg-bot { background: var(--card); border: 1px solid var(--border); color: var(--text); align-self: flex-start; }
+    .jarvis-quick { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; border-top: 1px solid var(--border-soft); background: var(--bg-2); }
+    .quick-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 4px 9px; border-radius: 999px; font-size: 11px; cursor: pointer;
+    }
+    .jarvis-input { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--border); background: var(--bg-2); }
+    .send-btn { width: 44px; padding: 0; flex-shrink: 0; font-size: 17px; }
 
-    .msg-bubble {
-      padding: 10px 14px;
-      border-radius: 14px;
-      font-size: 13px;
-      line-height: 1.55;
-      max-width: 86%;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      animation: msgIn 0.3s cubic-bezier(.2,.8,.2,1) both;
-    }
-    .msg-user {
-      background: linear-gradient(135deg, var(--accent-dark), var(--accent));
-      color: #fff;
-      align-self: flex-end;
-      border-bottom-right-radius: 4px;
-      box-shadow: 0 6px 18px rgba(255, 32, 32, 0.22);
-    }
-    .msg-bot {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--accent);
-      color: var(--text);
-      align-self: flex-start;
-      border-bottom-left-radius: 4px;
-    }
-
-    .typing { display: inline-flex; gap: 5px; align-items: center; padding: 14px; }
-    .typing span {
-      width: 6px; height: 6px; border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 8px var(--glow);
-      animation: bounce 1.2s infinite ease-in-out;
-    }
-    .typing span:nth-child(2) { animation-delay: 0.15s; }
-    .typing span:nth-child(3) { animation-delay: 0.3s; }
-
-    .jarvis-input {
-      display: flex;
-      gap: 8px;
-      padding: 12px;
-      border-top: 1px solid var(--border);
-      background: var(--bg-2);
-    }
-    .send-btn { width: 44px; padding: 0; flex-shrink: 0; font-size: 17px; border-radius: 12px; }
-
-    @media (max-width: 560px) {
-      .navbar { padding: 10px 14px; }
-      .navbar-actions { width: 100%; }
-      .navbar-actions .btn { flex: 1; }
-      .panel { padding: 16px; }
-      .auth-shell { grid-template-columns: 1fr; max-width: 440px; }
-      .auth-shell.is-login .auth-card, .auth-shell.is-register .auth-card { order: 1; padding: 28px 22px; }
-      .auth-side { display: none; }
-      .jarvis-drawer { right: 0; left: 0; bottom: 0; width: 100%; max-width: 100%; border-radius: 18px 18px 0 0; }
-      .jarvis-messages { height: min(52vh, 380px); }
-      input, select, textarea { font-size: 16px; }
-    }
-
-    /* ───────── Animations ───────── */
     @keyframes spin { to { transform: rotate(360deg); } }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
-    @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-    @keyframes msgIn { from { opacity: 0; transform: translateY(8px) scale(0.97); } to { opacity: 1; transform: none; } }
-    @keyframes bounce { 0%, 80%, 100% { transform: translateY(0); opacity: 0.5; } 40% { transform: translateY(-5px); opacity: 1; } }
-    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
-    @keyframes drawerIn { from { opacity: 0; transform: translateY(20px) scale(0.94); } to { opacity: 1; transform: none; } }
-    @keyframes drawerOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(20px) scale(0.94); } }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
-    }
   </style>
 </head>
 <body>
@@ -700,7 +370,49 @@
 
   <script type="text/babel">
     const { useState, useEffect, useRef } = React;
-    const API_URL = 'http://127.0.0.1:8000/api';
+    const API_URL = `${window.location.origin}/api`;
+
+    const JARVIS_HELP_TEXT = [
+      'Я Джарвис — твой ИИ-помощник в Support Desk. Чем я могу помочь:',
+      '• Оформить тикет — подскажу структуру обращения и категорию.',
+      '• Разобраться с ошибкой — объясню сбой и дам решение.',
+      '• Написать или починить код — помогу с Python, Django, JS, SQL и API.',
+      '• Дать пошаговую инструкцию — покажу шаги настройки.',
+      'Просто напиши свой вопрос в чат!'
+    ].join('\n');
+
+    function getDeviceId() {
+      let id = localStorage.getItem('jarvis_device_id');
+      if (!id) {
+        id = `dev_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+        localStorage.setItem('jarvis_device_id', id);
+      }
+      return id;
+    }
+
+    function formatDayStamp(dateInput) {
+      if (!dateInput) return '';
+      const d = new Date(dateInput);
+      if (Number.isNaN(d.getTime())) return String(dateInput);
+
+      const now = new Date();
+      const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const startTarget = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const diffDays = Math.round((startToday - startTarget) / 86400000);
+
+      const timeStr = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+      const dateStr = d.toLocaleDateString('ru-RU', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        weekday: 'short',
+      });
+
+      if (diffDays === 0) return `Сегодня, ${timeStr} (${dateStr})`;
+      if (diffDays === 1) return `Вчера, ${timeStr} (${dateStr})`;
+      if (diffDays > 1 && diffDays < 7) return `${diffDays} дн. назад, ${timeStr} (${dateStr})`;
+      return `${dateStr}, ${timeStr}`;
+    }
 
     function getTokens() {
       return {
@@ -738,7 +450,12 @@
 
     async function apiRequest(endpoint, options = {}) {
       let { access } = getTokens();
-      const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+      const deviceId = getDeviceId();
+      const headers = {
+        'Content-Type': 'application/json',
+        'X-Device-Id': deviceId,
+        ...(options.headers || {}),
+      };
       if (access) headers['Authorization'] = `Bearer ${access}`;
 
       let response = await fetch(`${API_URL}${endpoint}`, { ...options, headers });
@@ -759,7 +476,6 @@
       return data;
     }
 
-    /* Фоновое видео — монтируется ТОЛЬКО внутри панели после входа */
     function VideoBackground() {
       const videoRef = useRef(null);
       const [failed, setFailed] = useState(false);
@@ -768,11 +484,10 @@
         const v = videoRef.current;
         if (!v) return;
         v.muted = true;
+        v.defaultMuted = true;
         const attempt = v.play();
         if (attempt && attempt.catch) {
           attempt.catch(() => {
-            // Автовоспроизведение заблокировано: остаётся кадр/градиент,
-            // видео запускается при первом касании или клике.
             const retry = () => { v.play().catch(() => {}); };
             document.addEventListener('pointerdown', retry, { once: true });
           });
@@ -791,7 +506,7 @@
               preload="auto"
               onError={() => setFailed(true)}
             >
-              <source src="main.webm" type="video/webm" />
+              <source src="https://hexatech.uz/videos/main.webm" type="video/webm" />
             </video>
           )}
           <div className="video-overlay" />
@@ -800,6 +515,7 @@
     }
 
     function App() {
+      const [theme, setTheme] = useState(() => localStorage.getItem('jarvis_theme') || 'dark');
       const [user, setUser] = useState(null);
       const [authMode, setAuthMode] = useState('login');
       const [authForm, setAuthForm] = useState({ username: '', email: '', password: '' });
@@ -807,10 +523,33 @@
       const [loadingAuth, setLoadingAuth] = useState(true);
       const [showPass, setShowPass] = useState(false);
 
+      const [pendingSharedTicketId, setPendingSharedTicketId] = useState(() => {
+        const params = new URLSearchParams(window.location.search);
+        return params.get('ticket') || '';
+      });
+
+      const [scopeTab, setScopeTab] = useState('all'); // all | mine | others
+      const [periodFilter, setPeriodFilter] = useState(''); // today | ''
+      const [calendarDate, setCalendarDate] = useState('');
+      const [authorFilter, setAuthorFilter] = useState('');
+
       const [categories, setCategories] = useState([]);
       const [tickets, setTickets] = useState([]);
       const [selectedTicket, setSelectedTicket] = useState(null);
       const [comments, setComments] = useState([]);
+      const [ticketLikes, setTicketLikes] = useState({});
+      const [subscribedUsers, setSubscribedUsers] = useState({});
+      const [shareNotice, setShareNotice] = useState('');
+
+      const [devQuery, setDevQuery] = useState('');
+      const [developers, setDevelopers] = useState([]);
+      const [selectedProfile, setSelectedProfile] = useState(null);
+
+      const [presenceStats, setPresenceStats] = useState({
+        online_users_count: 1,
+        total_unique_users_count: 1,
+        total_unique_devices_count: 1,
+      });
 
       const [statusFilter, setStatusFilter] = useState('');
       const [searchQuery, setSearchQuery] = useState('');
@@ -824,26 +563,37 @@
       const [aiTicketLoading, setAiTicketLoading] = useState(false);
 
       const [chatOpen, setChatOpen] = useState(false);
-      const [chatClosing, setChatClosing] = useState(false);
       const [chatInput, setChatInput] = useState('');
       const [chatLoading, setChatLoading] = useState(false);
       const [chatHistory, setChatHistory] = useState([
-        { sender: 'bot', text: 'Привет! Я Джарвис — ИИ-ассистент Support Desk. Чем помочь?' },
+        {
+          sender: 'bot',
+          text: 'Привет! Я Джарвис. Задай любой вопрос по тикетам, ошибкам или коду — или нажми',
+          hasHelpBtn: true,
+        },
       ]);
       const chatEndRef = useRef(null);
+
+      useEffect(() => {
+        document.body.setAttribute('data-theme', theme);
+        localStorage.setItem('jarvis_theme', theme);
+      }, [theme]);
 
       useEffect(() => {
         (async () => {
           const { access } = getTokens();
           if (!access) {
+            if (pendingSharedTicketId) setAuthMode('register');
             setLoadingAuth(false);
             return;
           }
           try {
             const me = await apiRequest('/auth/me/');
             setUser(me);
+            await syncPresence();
           } catch {
             clearTokens();
+            if (pendingSharedTicketId) setAuthMode('register');
           } finally {
             setLoadingAuth(false);
           }
@@ -854,11 +604,34 @@
         if (!user) return;
         loadCategories();
         loadTickets();
-      }, [user, statusFilter, searchQuery]);
+        loadDevelopers('');
+      }, [user, statusFilter, searchQuery, scopeTab, periodFilter, calendarDate, authorFilter]);
+
+      useEffect(() => {
+        if (!user) return;
+        const timer = setInterval(() => {
+          syncPresence();
+        }, 25000);
+        return () => clearInterval(timer);
+      }, [user]);
 
       useEffect(() => {
         if (chatEndRef.current) chatEndRef.current.scrollIntoView({ behavior: 'smooth', block: 'end' });
       }, [chatHistory, chatLoading, chatOpen]);
+
+      async function syncPresence() {
+        try {
+          const stats = await apiRequest('/devices/track/', {
+            method: 'POST',
+            body: JSON.stringify({ device_id: getDeviceId() }),
+          });
+          setPresenceStats((prev) => ({
+            online_users_count: Number(stats.online_users_count ?? prev.online_users_count),
+            total_unique_users_count: Number(stats.total_unique_users_count ?? prev.total_unique_users_count),
+            total_unique_devices_count: Number(stats.total_unique_devices_count ?? prev.total_unique_devices_count),
+          }));
+        } catch (e) { console.error(e); }
+      }
 
       async function loadCategories() {
         try {
@@ -872,9 +645,35 @@
           const params = new URLSearchParams();
           if (statusFilter) params.append('status', statusFilter);
           if (searchQuery) params.append('search', searchQuery);
+          if (scopeTab && scopeTab !== 'all') params.append('scope', scopeTab);
+          if (calendarDate) params.append('date', calendarDate);
+          else if (periodFilter) params.append('period', periodFilter);
+          if (authorFilter) params.append('author', authorFilter);
+
           const q = params.toString() ? `?${params.toString()}` : '';
           const data = await apiRequest(`/tickets/${q}`);
-          setTickets(Array.isArray(data) ? data : data.results || []);
+          const list = Array.isArray(data) ? data : data.results || [];
+          setTickets(list);
+
+          if (pendingSharedTicketId) {
+            const target = list.find((item) => String(item.id) === String(pendingSharedTicketId));
+            if (target) {
+              selectTicket(target);
+              setPendingSharedTicketId('');
+            }
+          }
+        } catch (e) { console.error(e); }
+      }
+
+      async function loadDevelopers(queryText = '') {
+        try {
+          const q = queryText.trim() ? `?q=${encodeURIComponent(queryText.trim())}` : '';
+          const data = await apiRequest(`/developers/${q}`);
+          const list = data.results || [];
+          setDevelopers(list);
+          const subMap = {};
+          list.forEach((d) => { subMap[d.id] = Boolean(d.is_subscribed); });
+          setSubscribedUsers((prev) => ({ ...prev, ...subMap }));
         } catch (e) { console.error(e); }
       }
 
@@ -882,10 +681,50 @@
         setSelectedTicket(ticket);
         setAiTicketReply('');
         setAiQuestion('');
+        setShareNotice('');
         try {
           const data = await apiRequest(`/tickets/${ticket.id}/comments/`);
           setComments(Array.isArray(data) ? data : data.results || []);
         } catch (e) { console.error(e); }
+      }
+
+      async function handleToggleLike(ticket, e) {
+        if (e) e.stopPropagation();
+        const current = ticketLikes[ticket.id] || { liked: false, count: ticket.likes_count || 0 };
+        const nextLiked = !current.liked;
+        const nextCount = Math.max(0, current.count + (nextLiked ? 1 : -1));
+        setTicketLikes((prev) => ({ ...prev, [ticket.id]: { liked: nextLiked, count: nextCount } }));
+
+        try {
+          const res = await apiRequest(`/tickets/${ticket.id}/like/`, { method: 'POST' });
+          setTicketLikes((prev) => ({
+            ...prev,
+            [ticket.id]: { liked: Boolean(res.liked), count: Number(res.likes_count ?? nextCount) },
+          }));
+        } catch {}
+      }
+
+      async function handleToggleSubscribe(targetUser, e) {
+        if (e) e.stopPropagation();
+        if (!targetUser?.id) return;
+        const nextSub = !subscribedUsers[targetUser.id];
+        setSubscribedUsers((prev) => ({ ...prev, [targetUser.id]: nextSub }));
+        try {
+          const res = await apiRequest(`/users/${targetUser.id}/subscribe/`, { method: 'POST' });
+          setSubscribedUsers((prev) => ({ ...prev, [targetUser.id]: Boolean(res.subscribed) }));
+          loadDevelopers(devQuery);
+        } catch {}
+      }
+
+      async function handleShareTicket(ticket, e) {
+        if (e) e.stopPropagation();
+        const shareUrl = `${window.location.origin}/?ticket=${ticket.id}&auth=register`;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(shareUrl);
+          }
+        } catch {}
+        setShareNotice(`Ссылка для входа/регистрации на тикет #${ticket.id}: ${shareUrl}`);
       }
 
       async function handleAuthSubmit(e) {
@@ -905,14 +744,10 @@
           setTokens(tokens.access, tokens.refresh);
           const me = await apiRequest('/auth/me/');
           setUser(me);
+          await syncPresence();
         } catch (err) {
           setAuthError(err.message);
         }
-      }
-
-      function switchAuthMode(mode) {
-        setAuthMode(mode);
-        setAuthError('');
       }
 
       function handleLogout() {
@@ -991,34 +826,46 @@
         }
       }
 
-      async function handleSendChat(e) {
-        e.preventDefault();
-        const text = chatInput.trim();
+      async function processJarvisMessage(rawText) {
+        const text = rawText.trim();
         if (!text || chatLoading) return;
+
+        if (text.toLowerCase() === '/help') {
+          setChatHistory((prev) => [
+            ...prev,
+            { sender: 'user', text },
+            { sender: 'bot', text: JARVIS_HELP_TEXT, hasHelpBtn: false },
+          ]);
+          return;
+        }
+
         setChatHistory((prev) => [...prev, { sender: 'user', text }]);
-        setChatInput('');
         setChatLoading(true);
         try {
           const data = await apiRequest('/ai/chat/', {
             method: 'POST',
             body: JSON.stringify({ message: text }),
           });
-          setChatHistory((prev) => [...prev, { sender: 'bot', text: data.reply }]);
+          setChatHistory((prev) => [
+            ...prev,
+            { sender: 'bot', text: data.reply || 'Не удалось получить ответ.', hasHelpBtn: false },
+          ]);
         } catch (err) {
-          setChatHistory((prev) => [...prev, { sender: 'bot', text: `Ошибка: ${err.message}` }]);
+          setChatHistory((prev) => [
+            ...prev,
+            { sender: 'bot', text: `Ошибка: ${err.message}`, hasHelpBtn: false },
+          ]);
         } finally {
           setChatLoading(false);
         }
       }
 
-      // Плавное открытие/закрытие чата (только визуальная обёртка над chatOpen)
-      function toggleChat() {
-        if (chatOpen && !chatClosing) {
-          setChatClosing(true);
-          setTimeout(() => { setChatOpen(false); setChatClosing(false); }, 220);
-        } else if (!chatOpen) {
-          setChatOpen(true);
-        }
+      function handleSendChat(e) {
+        e.preventDefault();
+        const text = chatInput.trim();
+        if (!text) return;
+        setChatInput('');
+        processJarvisMessage(text);
       }
 
       if (loadingAuth) return <div className="auth-wrapper"><span className="loader-text">ЗАГРУЗКА...</span></div>;
@@ -1031,12 +878,14 @@
               <div className="auth-card">
                 <div className="brand-mark"><span className="brand-dot"></span>JARVIS</div>
                 <div className="auth-tabs" role="tablist">
-                  <button type="button" role="tab" aria-selected={authMode === 'login'} className={`auth-tab ${authMode === 'login' ? 'active' : ''}`} onClick={() => switchAuthMode('login')}>Вход</button>
-                  <button type="button" role="tab" aria-selected={authMode === 'register'} className={`auth-tab ${authMode === 'register' ? 'active' : ''}`} onClick={() => switchAuthMode('register')}>Регистрация</button>
+                  <button type="button" role="tab" className={`auth-tab ${authMode === 'login' ? 'active' : ''}`} onClick={() => { setAuthMode('login'); setAuthError(''); }}>Вход</button>
+                  <button type="button" role="tab" className={`auth-tab ${authMode === 'register' ? 'active' : ''}`} onClick={() => { setAuthMode('register'); setAuthError(''); }}>Регистрация</button>
                 </div>
                 <h2>Support Desk AI</h2>
                 <p className="auth-sub">
-                  {authMode === 'login' ? 'Войдите в систему поддержки' : 'Регистрация нового аккаунта'}
+                  {pendingSharedTicketId
+                    ? `Чтобы открыть общий тикет #${pendingSharedTicketId}, войдите или зарегистрируйтесь.`
+                    : authMode === 'login' ? 'Войдите в систему поддержки' : 'Регистрация нового аккаунта'}
                 </p>
                 {authError && <div className="error-box">{authError}</div>}
                 <form onSubmit={handleAuthSubmit}>
@@ -1057,21 +906,21 @@
                       <button type="button" className="pass-toggle" onClick={() => setShowPass(!showPass)}>{showPass ? 'Скрыть' : 'Показать'}</button>
                     </div>
                   </div>
-                  <button className="btn btn-primary" style={{ width: '100%', marginTop: 8, padding: '13px 16px' }}>
+                  <button className="btn btn-primary" style={{ width: '100%', marginTop: 8, padding: '12px 16px' }}>
                     {authMode === 'login' ? 'Войти' : 'Зарегистрироваться'}
                   </button>
                 </form>
               </div>
 
               <div className="auth-side">
-                <h3>{authMode === 'login' ? 'С возвращением' : 'Привет, друг'}</h3>
+                <h3>{authMode === 'login' ? 'С возвращением' : 'Создайте аккаунт'}</h3>
                 <p>
-                  {authMode === 'login'
-                    ? 'Войдите, чтобы продолжить работу с обращениями и ИИ-ассистентом Джарвис.'
-                    : 'Создайте аккаунт и начните работу с центром поддержки под управлением Джарвиса.'}
+                  {pendingSharedTicketId
+                    ? 'После входа или регистрации вы сразу перейдёте к расшаренному обращению.'
+                    : 'Работайте с обращениями, профилями разработчиков и ИИ-ассистентом Джарвис.'}
                 </p>
                 <span className="hint">{authMode === 'login' ? 'Нет аккаунта?' : 'Уже есть аккаунт?'}</span>
-                <button type="button" className="btn btn-ghost" style={{ minWidth: 150 }} onClick={() => switchAuthMode(authMode === 'login' ? 'register' : 'login')}>
+                <button type="button" className="btn btn-ghost" onClick={() => { setAuthMode(authMode === 'login' ? 'register' : 'login'); setAuthError(''); }}>
                   {authMode === 'login' ? 'Регистрация' : 'Войти'}
                 </button>
               </div>
@@ -1081,6 +930,7 @@
       }
 
       const isManager = user.role === 'support_manager';
+      const myTicketsCount = tickets.filter((t) => t.author?.id === user.id || t.author?.username === user.username).length;
 
       return (
         <div className="app-shell">
@@ -1091,65 +941,158 @@
               <span className="brand-dot"></span>
               <span className="navbar-title">SUPPORT DESK</span>
               <span className="role-badge">
-                {user.username} • {isManager ? 'Менеджер поддержки' : 'Клиент'}
+                {user.username} • {isManager ? 'Разработчик / Поддержка' : 'Клиент'}
+              </span>
+              <span className="stat-pill">
+                Онлайн: {presenceStats.online_users_count} • Всего людей: {presenceStats.total_unique_users_count} • Устройств: {presenceStats.total_unique_devices_count}
               </span>
             </div>
             <div className="navbar-actions">
-              <button className="btn btn-ai" onClick={toggleChat}>Чат с Джарвисом</button>
+              <div className="theme-group" role="group" aria-label="Темы оформления">
+                <button type="button" className={`btn btn-secondary ${theme === 'dark' ? 'active-tab' : ''}`} onClick={() => setTheme('dark')}>Тёмная</button>
+                <button type="button" className={`btn btn-secondary ${theme === 'neon' ? 'active-tab' : ''}`} onClick={() => setTheme('neon')}>Неон</button>
+                <button type="button" className={`btn btn-secondary ${theme === 'light' ? 'active-tab' : ''}`} onClick={() => setTheme('light')}>Светлая</button>
+              </div>
+              <button className="btn btn-ai" onClick={() => setChatOpen(!chatOpen)}>Чат с Джарвисом</button>
               <button className="btn btn-secondary" onClick={handleLogout}>Выйти</button>
             </div>
           </header>
 
           <main className="main-layout">
-            <section className="panel">
-              <div className="panel-header">
-                <h3>ОБРАЩЕНИЯ ({tickets.length})</h3>
-                <button className="btn btn-primary" onClick={() => setShowCreateModal(!showCreateModal)}>+ Новый</button>
-              </div>
+            <div>
+              <section className="panel">
+                <div className="panel-header">
+                  <h3>ОБРАЩЕНИЯ ({tickets.length}) • ЛИМИТ: {myTicketsCount}/5</h3>
+                  <button className="btn btn-primary" onClick={() => setShowCreateModal(!showCreateModal)}>+ Новый</button>
+                </div>
 
-              {showCreateModal && (
-                <form onSubmit={handleCreateTicket} className="create-form">
-                  <div className="form-group">
-                    <input placeholder="Тема обращения" required value={newTicket.title} onChange={(e) => setNewTicket({ ...newTicket, title: e.target.value })} />
-                  </div>
-                  <div className="form-group">
-                    <select value={newTicket.category} onChange={(e) => setNewTicket({ ...newTicket, category: e.target.value })}>
-                      <option value="">Без категории</option>
-                      {categories.map((cat) => <option key={cat.id} value={cat.id}>{cat.name}</option>)}
-                    </select>
-                  </div>
-                  <div className="form-group">
-                    <textarea rows="3" placeholder="Подробно опишите проблему..." required value={newTicket.description} onChange={(e) => setNewTicket({ ...newTicket, description: e.target.value })} />
-                  </div>
-                  <button className="btn btn-primary" style={{ width: '100%' }}>Создать тикет</button>
-                </form>
-              )}
+                <div className="scope-tabs">
+                  <button type="button" className={`btn btn-secondary ${scopeTab === 'all' ? 'active-tab' : ''}`} onClick={() => { setScopeTab('all'); setAuthorFilter(''); }}>Все тикеты</button>
+                  <button type="button" className={`btn btn-secondary ${scopeTab === 'mine' ? 'active-tab' : ''}`} onClick={() => { setScopeTab('mine'); setAuthorFilter(''); }}>Мои тикеты</button>
+                  <button type="button" className={`btn btn-secondary ${scopeTab === 'others' ? 'active-tab' : ''}`} onClick={() => { setScopeTab('others'); setAuthorFilter(''); }}>
+                    {isManager ? 'Тикеты других клиентов' : 'Тикеты других'}
+                  </button>
+                </div>
 
-              <div className="filters">
-                <input placeholder="Поиск по заголовку и тексту..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
-                <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-                  <option value="">Все статусы</option>
-                  <option value="new">Новое</option>
-                  <option value="in_progress">В работе</option>
-                  <option value="resolved">Решено</option>
-                </select>
-              </div>
+                <div className="calendar-presets">
+                  <button type="button" className={`btn btn-secondary ${periodFilter === 'today' && !calendarDate ? 'active-tab' : ''}`} onClick={() => { setCalendarDate(''); setPeriodFilter(periodFilter === 'today' ? '' : 'today'); }}>Сегодня</button>
+                </div>
 
-              <div className="ticket-list">
-                {tickets.length === 0 && <p className="empty-note">Обращений пока нет.</p>}
-                {tickets.map((t) => (
-                  <div key={t.id} className={`ticket-item ${selectedTicket?.id === t.id ? 'active' : ''}`} onClick={() => selectTicket(t)}>
-                    <div className="ticket-item-top">
-                      <span className="ticket-title">#{t.id} {t.title}</span>
-                      <span className={`status-pill status-${t.status}`}>{t.status_display || t.status}</span>
+                <div className="calendar-row">
+                  <input type="date" value={calendarDate} onChange={(e) => { setCalendarDate(e.target.value); setPeriodFilter(''); }} aria-label="Календарь даты" />
+                  <button type="button" className="btn btn-ghost" onClick={() => { setCalendarDate(''); setPeriodFilter(''); setAuthorFilter(''); }}>Сброс</button>
+                </div>
+
+                {showCreateModal && (
+                  <form onSubmit={handleCreateTicket} className="create-form">
+                    <div className="form-group">
+                      <input placeholder="Тема обращения" required value={newTicket.title} onChange={(e) => setNewTicket({ ...newTicket, title: e.target.value })} />
                     </div>
-                    <div className="ticket-meta">{t.category_name || 'Без категории'} • Автор: {t.author?.username}</div>
-                  </div>
-                ))}
-              </div>
-            </section>
+                    <div className="form-group">
+                      <select value={newTicket.category} onChange={(e) => setNewTicket({ ...newTicket, category: e.target.value })}>
+                        <option value="">Без категории</option>
+                        {categories.map((cat) => <option key={cat.id} value={cat.id}>{cat.name}</option>)}
+                      </select>
+                    </div>
+                    <div className="form-group">
+                      <textarea rows="3" placeholder="Подробно опишите проблему..." required value={newTicket.description} onChange={(e) => setNewTicket({ ...newTicket, description: e.target.value })} />
+                    </div>
+                    <button className="btn btn-primary" style={{ width: '100%' }}>Создать тикет</button>
+                  </form>
+                )}
+
+                <div className="filters">
+                  <input placeholder="Поиск по заголовку, тексту или автору..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+                  <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+                    <option value="">Все статусы</option>
+                    <option value="new">Новое</option>
+                    <option value="in_progress">В работе</option>
+                    <option value="resolved">Решено</option>
+                  </select>
+                </div>
+
+                <div className="ticket-list">
+                  {tickets.length === 0 && <p className="empty-note">Обращений по выбранным условиям нет.</p>}
+                  {tickets.map((t) => {
+                    const likeInfo = ticketLikes[t.id] || { liked: false, count: t.likes_count || 0 };
+                    const isSub = Boolean(subscribedUsers[t.author?.id]);
+                    return (
+                      <div key={t.id} className={`ticket-item ${selectedTicket?.id === t.id ? 'active' : ''}`} onClick={() => selectTicket(t)}>
+                        <div className="ticket-item-top">
+                          <span className="ticket-title">#{t.id} {t.title}</span>
+                          <span className={`status-pill status-${t.status}`}>{t.status_display || t.status}</span>
+                        </div>
+                        <div className="ticket-meta">
+                          {t.category_name || 'Без категории'} • Автор: {t.author?.username}
+                          {t.created_at ? ` • ${formatDayStamp(t.created_at)}` : ''}
+                        </div>
+                        <div className="ticket-actions-bar">
+                          <button type="button" className="btn btn-secondary" onClick={(e) => handleToggleLike(t, e)}>
+                            {likeInfo.liked ? '♥' : '♡'} Лайки: {likeInfo.count}
+                          </button>
+                          {t.author?.id && t.author.id !== user.id && (
+                            <button type="button" className={`btn btn-secondary ${isSub ? 'active-tab' : ''}`} onClick={(e) => handleToggleSubscribe(t.author, e)}>
+                              {isSub ? 'Подписан' : 'Подписаться'}
+                            </button>
+                          )}
+                          <button type="button" className="btn btn-secondary" onClick={(e) => handleShareTicket(t, e)}>
+                            Поделиться
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+
+              <section className="panel">
+                <div className="panel-header">
+                  <h3>ПОИСК РАЗРАБОТЧИКОВ И ПРОФИЛИ</h3>
+                </div>
+                <div className="row">
+                  <input placeholder="Имя разработчика или пользователя..." value={devQuery} onChange={(e) => { setDevQuery(e.target.value); loadDevelopers(e.target.value); }} />
+                </div>
+                <div className="dev-list">
+                  {developers.map((dev) => {
+                    const isSub = Boolean(subscribedUsers[dev.id]);
+                    return (
+                      <div key={dev.id} className="dev-card">
+                        <div className="dev-top">
+                          <div>
+                            <strong>{dev.username}</strong> <span className="ticket-meta">({dev.role} • тикетов: {dev.tickets_count})</span>
+                          </div>
+                          <div className="detail-actions">
+                            <button type="button" className="btn btn-secondary" onClick={() => setSelectedProfile(selectedProfile?.id === dev.id ? null : dev)}>
+                              {selectedProfile?.id === dev.id ? 'Скрыть профиль' : 'Профиль'}
+                            </button>
+                            {dev.id !== user.id && (
+                              <button type="button" className={`btn btn-secondary ${isSub ? 'active-tab' : ''}`} onClick={(e) => handleToggleSubscribe(dev, e)}>
+                                {isSub ? 'Вы подписаны' : 'Подписаться'}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                        {selectedProfile?.id === dev.id && (
+                          <div className="dev-tickets">
+                            <div>Созданные тикеты пользователя {dev.username}:</div>
+                            {(dev.tickets || []).length === 0 && <span>Тикетов пока нет.</span>}
+                            {(dev.tickets || []).map((dt) => (
+                              <span key={dt.id} className="dev-ticket-link" onClick={() => { setAuthorFilter(String(dev.id)); loadTickets(); }}>
+                                #{dt.id} — {dt.title} ({dt.status})
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            </div>
 
             <section className="panel">
+              {shareNotice && <div className="error-box">{shareNotice}</div>}
+
               {!selectedTicket ? (
                 <div className="empty-state">
                   <div className="ring"></div>
@@ -1162,9 +1105,16 @@
                       <h2>#{selectedTicket.id} — {selectedTicket.title}</h2>
                       <p className="ticket-meta" style={{ marginTop: 6 }}>
                         Категория: {selectedTicket.category_name || 'Без категории'} • Автор: {selectedTicket.author?.username}
+                        {selectedTicket.created_at ? ` • Создан: ${formatDayStamp(selectedTicket.created_at)}` : ''}
                       </p>
                     </div>
                     <div className="detail-actions">
+                      <button type="button" className="btn btn-secondary" onClick={(e) => handleToggleLike(selectedTicket, e)}>
+                        {(ticketLikes[selectedTicket.id]?.liked ? '♥' : '♡')} Лайки: {ticketLikes[selectedTicket.id]?.count ?? selectedTicket.likes_count ?? 0}
+                      </button>
+                      <button type="button" className="btn btn-secondary" onClick={(e) => handleShareTicket(selectedTicket, e)}>
+                        Поделиться
+                      </button>
                       {isManager ? (
                         <select value={selectedTicket.status} onChange={(e) => handleStatusChange(e.target.value)} style={{ width: 'auto' }}>
                           <option value="new">Новое</option>
@@ -1194,7 +1144,7 @@
                       <div>
                         <div className="ai-reply">{aiTicketReply}</div>
                         {isManager && (
-                          <button className="btn btn-secondary" style={{ marginTop: 10, fontSize: 12 }} onClick={() => setCommentText(aiTicketReply)}>
+                          <button className="btn btn-secondary" style={{ marginTop: 10 }} onClick={() => setCommentText(aiTicketReply)}>
                             Вставить в поле комментария
                           </button>
                         )}
@@ -1204,14 +1154,14 @@
 
                   <h4 className="section-title">КОММЕНТАРИИ ({comments.length})</h4>
                   <div className="comments-list">
-                    {comments.length === 0 && <p className="empty-note" style={{ fontSize: 13 }}>Комментариев пока нет.</p>}
+                    {comments.length === 0 && <p className="empty-note">Комментариев пока нет.</p>}
                     {comments.map((c) => (
                       <div key={c.id} className="comment-card">
                         <div className="comment-head">
                           <strong>
                             {c.author?.username} {c.author?.role === 'support_manager' ? '(Поддержка)' : ''}
                           </strong>
-                          <span>{new Date(c.created_at).toLocaleString()}</span>
+                          <span>{formatDayStamp(c.created_at)}</span>
                         </div>
                         <div className="comment-body">{c.text}</div>
                       </div>
@@ -1228,7 +1178,7 @@
           </main>
 
           {chatOpen && (
-            <div className={`jarvis-drawer ${chatClosing ? 'closing' : ''}`}>
+            <div className="jarvis-drawer">
               <div className="jarvis-header">
                 <div className="jarvis-title">
                   <span className="jarvis-orb"></span>
@@ -1237,21 +1187,35 @@
                     <div className="jarvis-state">{chatLoading ? 'Обрабатывает запрос...' : 'В сети'}</div>
                   </div>
                 </div>
-                <button className="jarvis-close" onClick={toggleChat} aria-label="Закрыть чат">×</button>
+                <div className="jarvis-actions">
+                  <button type="button" className="cmd-chip" onClick={() => processJarvisMessage('/help')}>/help</button>
+                  <button className="jarvis-close" onClick={() => setChatOpen(false)} aria-label="Закрыть чат">×</button>
+                </div>
               </div>
               <div className="jarvis-messages">
                 {chatHistory.map((m, idx) => (
-                  <div key={idx} className={`msg-bubble ${m.sender === 'user' ? 'msg-user' : 'msg-bot'}`}>{m.text}</div>
-                ))}
-                {chatLoading && (
-                  <div className="msg-bubble msg-bot typing" aria-label="Джарвис печатает">
-                    <span></span><span></span><span></span>
+                  <div key={idx} className={`msg-bubble ${m.sender === 'user' ? 'msg-user' : 'msg-bot'}`}>
+                    {m.hasHelpBtn ? (
+                      <>
+                        {m.text}
+                        <button type="button" className="cmd-inline" onClick={() => processJarvisMessage('/help')}>/help</button>
+                      </>
+                    ) : (
+                      m.text
+                    )}
                   </div>
-                )}
+                ))}
+                {chatLoading && <div className="msg-bubble msg-bot">Джарвис печатает...</div>}
                 <div ref={chatEndRef}></div>
               </div>
+              <div className="jarvis-quick">
+                <button type="button" className="quick-btn" onClick={() => processJarvisMessage('/help')}>/help</button>
+                <button type="button" className="quick-btn" onClick={() => processJarvisMessage('Помоги правильно оформить тикет')}>Оформить тикет</button>
+                <button type="button" className="quick-btn" onClick={() => processJarvisMessage('Что означают статусы обращений?')}>Статусы тикетов</button>
+                <button type="button" className="quick-btn" onClick={() => processJarvisMessage('Помоги разобраться с ошибкой')}>Разобрать ошибку</button>
+              </div>
               <form className="jarvis-input" onSubmit={handleSendChat}>
-                <input placeholder="Спросите Джарвиса..." value={chatInput} onChange={(e) => setChatInput(e.target.value)} />
+                <input placeholder="Спросите Джарвиса или введите /help..." value={chatInput} onChange={(e) => setChatInput(e.target.value)} />
                 <button className="btn btn-primary send-btn" disabled={chatLoading} aria-label="Отправить">→</button>
               </form>
             </div>
@@ -1263,4 +1227,4 @@
     ReactDOM.createRoot(document.getElementById('root')).render(<App />);
   </script>
 </body>
-</html>
+</html
