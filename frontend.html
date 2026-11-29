@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Support Desk AI — Jarvis</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -56,7 +56,7 @@
       --glow: rgba(217, 27, 27, 0.22);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--body); }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--body); -webkit-tap-highlight-color: transparent; }
     html, body { max-width: 100%; overflow-x: hidden; }
 
     body {
@@ -108,7 +108,7 @@
     body[data-theme="light"] .video-overlay {
       background: linear-gradient(180deg, rgba(243, 245, 248, 0.65), rgba(243, 245, 248, 0.55));
     }
-    .app-shell { position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh; }
+    .app-shell { position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh; padding-bottom: 36px; }
 
     .auth-wrapper {
       min-height: 100vh;
@@ -116,7 +116,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: 16px;
       position: relative;
       overflow: hidden;
     }
@@ -172,7 +172,7 @@
     }
     .brand-dot {
       width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--accent);
-      box-shadow: 0 0 12px var(--glow); position: relative;
+      box-shadow: 0 0 12px var(--glow); position: relative; flex-shrink: 0;
     }
     .brand-dot::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--accent); }
 
@@ -181,41 +181,50 @@
       background: var(--bg); border: 1px solid var(--border-soft); border-radius: 12px; padding: 4px; margin-bottom: 22px;
     }
     .auth-tab {
-      background: transparent; border: none; color: var(--muted); padding: 10px;
-      border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+      background: transparent; border: none; color: var(--muted); padding: 11px;
+      border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; min-height: 42px;
     }
     .auth-tab.active { color: #fff; background: linear-gradient(135deg, var(--accent-dark), var(--accent)); }
-    .auth-card h2 { font-family: var(--display); font-size: 24px; font-weight: 800; color: var(--accent); margin-bottom: 6px; }
+    .auth-card h2 { font-family: var(--display); font-size: 22px; font-weight: 800; color: var(--accent); margin-bottom: 6px; }
     .auth-sub { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
     .auth-side {
       padding: 38px 32px; display: flex; flex-direction: column; align-items: center; justify-content: center;
       text-align: center; gap: 14px; background: var(--bg-2);
     }
-    .auth-side h3 { font-family: var(--display); font-size: 24px; font-weight: 700; }
+    .auth-side h3 { font-family: var(--display); font-size: 22px; font-weight: 700; }
     .auth-side p { color: var(--muted); font-size: 14px; line-height: 1.6; max-width: 280px; }
-    .auth-side .hint { margin-top: 16px; font-size: 13px; color: var(--muted); }
+    .auth-side .hint { margin-top: 12px; font-size: 13px; color: var(--muted); }
+
+    @media (max-width: 780px) {
+      .auth-shell { grid-template-columns: 1fr; border-radius: 20px; }
+      .auth-shell.is-register .auth-card,
+      .auth-shell.is-login .auth-card { order: 1; padding: 24px 18px; }
+      .auth-shell.is-register .auth-side,
+      .auth-shell.is-login .auth-side { order: 2; padding: 22px 18px; }
+    }
 
     .form-group { margin-bottom: 14px; }
     .form-group label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 6px; letter-spacing: 0.08em; text-transform: uppercase; }
     .pass-wrap { position: relative; }
-    .pass-wrap input { padding-right: 44px; }
+    .pass-wrap input { padding-right: 76px; }
     .pass-toggle {
       position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
-      background: transparent; border: none; color: var(--muted); font-size: 11px; font-weight: 600; padding: 8px; cursor: pointer;
+      background: transparent; border: none; color: var(--muted); font-size: 12px; font-weight: 600; padding: 8px 10px; cursor: pointer; min-height: 36px;
     }
 
     input, select, textarea {
       width: 100%; padding: 11px 14px; background: var(--bg-2); border: 1px solid var(--border-soft);
       color: var(--text); border-radius: 10px; font-size: 14px; outline: none;
     }
-    textarea { resize: vertical; min-height: 80px; }
+    textarea { resize: vertical; min-height: 84px; }
     option { background: var(--card); color: var(--text); }
     input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 
     .btn {
-      padding: 9px 14px; border: none; border-radius: 10px; font-size: 12px; font-weight: 600;
+      padding: 10px 14px; border: none; border-radius: 10px; font-size: 12px; font-weight: 600;
       cursor: pointer; transition: transform 0.15s, box-shadow 0.2s, background 0.2s, border-color 0.2s;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: #fff;
+      min-height: 36px;
     }
     .btn:active:not(:disabled) { transform: scale(0.97); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -229,6 +238,7 @@
     .error-box {
       background: rgba(255, 32, 32, 0.1); border: 1px solid rgba(255, 32, 32, 0.45);
       color: #ff9a9a; padding: 10px 14px; border-radius: 10px; font-size: 13px; margin-bottom: 14px;
+      overflow-wrap: anywhere;
     }
 
     .navbar {
@@ -236,130 +246,209 @@
       padding: 12px 24px; display: flex; align-items: center; justify-content: space-between;
       flex-wrap: wrap; gap: 12px; position: sticky; top: 0; z-index: 20;
     }
-    .navbar-brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .navbar-brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
     .navbar-title { font-family: var(--display); font-size: 14px; font-weight: 700; letter-spacing: 0.14em; }
     .role-badge {
       background: rgba(255, 32, 32, 0.1); border: 1px solid var(--border);
       color: var(--text); padding: 5px 12px; border-radius: 999px; font-size: 12px;
+      overflow-wrap: anywhere;
     }
     .navbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .theme-group { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
     .stat-pill {
       background: var(--card); border: 1px solid var(--border-soft); color: var(--muted);
-      padding: 5px 10px; border-radius: 999px; font-size: 11px;
+      padding: 5px 10px; border-radius: 999px; font-size: 11px; line-height: 1.35;
     }
 
     .main-layout {
       max-width: 1380px; margin: 20px auto; padding: 0 20px;
       display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 20px; align-items: start;
     }
-    @media (max-width: 980px) { .main-layout { grid-template-columns: minmax(0, 1fr); padding: 0 14px; } }
+    @media (max-width: 980px) {
+      .main-layout { grid-template-columns: minmax(0, 1fr); padding: 0 12px; margin: 14px auto; gap: 14px; }
+      .navbar { padding: 10px 14px; gap: 8px; }
+      .navbar-actions { width: 100%; justify-content: space-between; }
+      .theme-group { flex: 1 1 auto; }
+      .theme-group .btn { flex: 1 1 0; padding: 8px 8px; font-size: 11px; }
+    }
 
     .panel {
       background: var(--card); backdrop-filter: blur(14px); border: 1px solid var(--border);
       border-radius: 18px; padding: 20px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35); min-width: 0;
     }
-    .panel + .panel { margin-top: 16px; }
+    @media (max-width: 640px) {
+      .panel { padding: 14px; border-radius: 15px; }
+      .btn { min-height: 40px; padding: 10px 12px; font-size: 12px; }
+      input, select, textarea { font-size: 16px; padding: 11px 12px; }
+    }
+    .panel + .panel { margin-top: 14px; }
     .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
     .panel-header h3 { font-family: var(--display); font-size: 12px; font-weight: 700; letter-spacing: 0.1em; }
     .section-title { font-family: var(--display); font-size: 12px; font-weight: 700; letter-spacing: 0.1em; margin-bottom: 8px; }
 
     .scope-tabs, .calendar-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-    .calendar-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 12px; }
+    .scope-tabs .btn { flex: 1 1 auto; }
+    .calendar-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-bottom: 12px; align-items: center; }
 
     .create-form { background: var(--bg-2); padding: 14px; border-radius: 12px; margin-bottom: 14px; border: 1px solid var(--border); }
     .filters { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
 
     .ticket-list { display: flex; flex-direction: column; gap: 10px; max-height: 58vh; overflow-y: auto; padding-right: 4px; }
+    @media (max-width: 980px) {
+      .ticket-list { max-height: none; overflow-y: visible; padding-right: 0; }
+    }
     .ticket-item {
       background: var(--bg-2); border: 1px solid var(--border-soft); border-radius: 12px;
       padding: 13px; cursor: pointer; transition: border-color 0.2s, transform 0.15s;
     }
     .ticket-item:hover { border-color: var(--border); transform: translateX(2px); }
     .ticket-item.active { border-color: var(--accent); box-shadow: 0 0 18px var(--glow); }
-    .ticket-item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .ticket-item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
     .ticket-title { font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
 
-    .status-pill { font-size: 11px; padding: 3px 10px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
+    .status-pill { font-size: 11px; padding: 4px 10px; border-radius: 999px; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
     .status-new { background: rgba(255, 32, 32, 0.14); color: #ff7a7a; border: 1px solid rgba(255, 32, 32, 0.45); }
     .status-in_progress { background: rgba(245, 165, 36, 0.14); color: #f7c466; border: 1px solid rgba(245, 165, 36, 0.4); }
     .status-resolved { background: rgba(62, 207, 114, 0.12); color: #7fe0a3; border: 1px solid rgba(62, 207, 114, 0.38); }
 
-    .ticket-meta { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .ticket-meta { font-size: 12px; color: var(--muted); line-height: 1.45; overflow-wrap: anywhere; }
     .ticket-actions-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    @media (max-width: 640px) {
+      .ticket-actions-bar .btn { flex: 1 1 calc(50% - 4px); }
+      .ticket-actions-bar .btn:last-child:nth-child(odd) { flex: 1 1 100%; }
+    }
     .empty-note { color: var(--muted); font-size: 13px; }
-    .empty-state { text-align: center; padding: 64px 20px; color: var(--muted); line-height: 1.7; }
+    .empty-state { text-align: center; padding: 36px 16px 24px; color: var(--muted); line-height: 1.7; font-size: 14px; }
     .empty-state .ring {
-      width: 58px; height: 58px; margin: 0 auto 16px; border-radius: 50%;
+      width: 54px; height: 54px; margin: 0 auto 14px; border-radius: 50%;
       border: 2px solid var(--accent-dark); border-top-color: var(--accent); animation: spin 6s linear infinite;
     }
 
+    .tops-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+    @media (max-width: 1100px) { .tops-grid { grid-template-columns: 1fr; gap: 12px; } }
+
+    .top-card {
+      background: var(--bg-2);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .top-card-title {
+      font-family: var(--display);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .top-list { display: flex; flex-direction: column; gap: 8px; }
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      font-size: 13px;
+    }
+    .top-row.medal-1 { border-color: rgba(255, 215, 0, 0.75); box-shadow: 0 0 14px rgba(255, 215, 0, 0.16); }
+    .top-row.medal-2 { border-color: rgba(205, 214, 224, 0.7); box-shadow: 0 0 12px rgba(205, 214, 224, 0.12); }
+    .top-row.medal-3 { border-color: rgba(205, 127, 50, 0.7); box-shadow: 0 0 12px rgba(205, 127, 50, 0.12); }
+    .medal-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; margin-right: 6px;
+    }
+    .medal-1 .medal-badge { background: rgba(255, 215, 0, 0.2); color: #ffd700; border: 1px solid rgba(255, 215, 0, 0.6); }
+    .medal-2 .medal-badge { background: rgba(205, 214, 224, 0.2); color: #dce3ec; border: 1px solid rgba(205, 214, 224, 0.55); }
+    .medal-3 .medal-badge { background: rgba(205, 127, 50, 0.22); color: #e59a56; border: 1px solid rgba(205, 127, 50, 0.6); }
+    .top-user { font-weight: 600; overflow-wrap: anywhere; }
+    .top-val { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
     .detail-header {
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
       border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 16px; flex-wrap: wrap;
     }
-    .detail-header h2 { font-size: 20px; font-weight: 700; overflow-wrap: anywhere; }
+    .detail-header h2 { font-size: 19px; font-weight: 700; overflow-wrap: anywhere; }
     .detail-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    @media (max-width: 640px) {
+      .detail-actions { width: 100%; }
+      .detail-actions .btn { flex: 1 1 auto; }
+    }
     .detail-desc {
       background: var(--bg-2); border: 1px solid var(--border-soft); border-left: 3px solid var(--accent);
       padding: 15px; border-radius: 12px; line-height: 1.65; margin-bottom: 18px; white-space: pre-wrap;
+      overflow-wrap: anywhere;
     }
 
     .ai-box {
       background: var(--bg-2); border: 1px solid var(--border); border-radius: 14px;
       padding: 16px; margin-bottom: 20px;
     }
-    .ai-box h4 { color: var(--accent); margin-bottom: 10px; font-family: var(--display); font-size: 12px; }
+    .ai-box h4 { color: var(--accent); margin-bottom: 10px; font-family: var(--display); font-size: 12px; line-height: 1.4; }
     .row { display: flex; gap: 8px; }
-    @media (max-width: 560px) { .row.wrap-sm { flex-direction: column; } }
+    @media (max-width: 640px) { .row.wrap-sm { flex-direction: column; } }
     .ai-reply {
       background: var(--card); border-radius: 10px; padding: 14px; margin-top: 12px;
       font-size: 14px; line-height: 1.65; white-space: pre-wrap; border: 1px solid var(--border-soft);
+      overflow-wrap: anywhere;
     }
 
     .comments-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
     .comment-card { background: var(--bg-2); border: 1px solid var(--border-soft); border-radius: 12px; padding: 12px 14px; }
     .comment-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-    .comment-body { font-size: 14px; white-space: pre-wrap; line-height: 1.55; }
+    .comment-body { font-size: 14px; white-space: pre-wrap; line-height: 1.55; overflow-wrap: anywhere; }
 
     .dev-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
     .dev-card { background: var(--bg-2); border: 1px solid var(--border-soft); border-radius: 12px; padding: 12px; }
     .dev-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .dev-tickets { margin-top: 8px; padding-left: 14px; font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
-    .dev-ticket-link { color: var(--text); cursor: pointer; text-decoration: underline; }
+    .dev-tickets { margin-top: 8px; padding-left: 14px; font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+    .dev-ticket-link { color: var(--text); cursor: pointer; text-decoration: underline; overflow-wrap: anywhere; }
 
     .jarvis-drawer {
-      position: fixed; right: 24px; bottom: 24px; width: 410px; max-width: calc(100vw - 32px);
+      position: fixed; right: 24px; bottom: 24px; width: 410px; max-width: calc(100vw - 24px);
       background: var(--card); border-radius: 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
       border: 1px solid var(--accent-dark); overflow: hidden; z-index: 100;
     }
+    @media (max-width: 640px) {
+      .jarvis-drawer {
+        left: 12px; right: 12px; bottom: 12px; width: auto; max-width: none;
+        border-radius: 16px;
+      }
+      .jarvis-messages { height: 42dvh; max-height: 340px; }
+    }
     .jarvis-header {
       background: linear-gradient(135deg, var(--accent-dark), var(--accent)); color: #fff;
-      padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
     .jarvis-title { display: flex; align-items: center; gap: 10px; }
-    .jarvis-orb { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; }
+    .jarvis-orb { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; flex-shrink: 0; }
     .jarvis-name { font-family: var(--display); font-weight: 700; font-size: 13px; letter-spacing: 0.14em; }
     .jarvis-state { font-size: 11px; opacity: 0.9; }
     .jarvis-actions { display: flex; align-items: center; gap: 6px; }
     .cmd-chip, .cmd-inline {
       background: rgba(0, 0, 0, 0.25); border: 1px solid #fff; color: #fff;
-      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer;
+      padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
-    .jarvis-close { background: transparent; border: none; color: #fff; font-size: 22px; cursor: pointer; line-height: 1; }
+    .jarvis-close { background: transparent; border: none; color: #fff; font-size: 24px; cursor: pointer; line-height: 1; padding: 2px 6px; }
     .jarvis-messages {
       height: 290px; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: var(--bg);
     }
-    .msg-bubble { padding: 10px 14px; border-radius: 14px; font-size: 13px; line-height: 1.55; max-width: 88%; white-space: pre-wrap; }
+    .msg-bubble { padding: 10px 14px; border-radius: 14px; font-size: 13px; line-height: 1.55; max-width: 90%; white-space: pre-wrap; overflow-wrap: anywhere; }
     .msg-user { background: linear-gradient(135deg, var(--accent-dark), var(--accent)); color: #fff; align-self: flex-end; }
     .msg-bot { background: var(--card); border: 1px solid var(--border); color: var(--text); align-self: flex-start; }
     .jarvis-quick { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; border-top: 1px solid var(--border-soft); background: var(--bg-2); }
     .quick-btn {
       background: var(--card); border: 1px solid var(--border); color: var(--text);
-      padding: 4px 9px; border-radius: 999px; font-size: 11px; cursor: pointer;
+      padding: 6px 10px; border-radius: 999px; font-size: 11px; cursor: pointer; min-height: 30px;
     }
-    .jarvis-input { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--border); background: var(--bg-2); }
-    .send-btn { width: 44px; padding: 0; flex-shrink: 0; font-size: 17px; }
+    .jarvis-input { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--border); background: var(--bg-2); }
+    .send-btn { width: 46px; padding: 0; flex-shrink: 0; font-size: 17px; min-height: 42px; }
 
     @keyframes spin { to { transform: rotate(360deg); } }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
@@ -380,6 +469,12 @@
       '• Дать пошаговую инструкцию — покажу шаги настройки.',
       'Просто напиши свой вопрос в чат!'
     ].join('\n');
+
+    const MEDAL_LABELS = {
+      1: '1 золото',
+      2: '2 серебро',
+      3: '3 бронза',
+    };
 
     function getDeviceId() {
       let id = localStorage.getItem('jarvis_device_id');
@@ -460,11 +555,14 @@
 
       let response = await fetch(`${API_URL}${endpoint}`, { ...options, headers });
 
-      if (response.status === 401 && access) {
+      if (response.status === 401) {
         const newAccess = await refreshAccessToken();
         if (newAccess) {
           headers['Authorization'] = `Bearer ${newAccess}`;
           response = await fetch(`${API_URL}${endpoint}`, { ...options, headers });
+        } else {
+          clearTokens();
+          throw new Error('Сессия истекла. Нажмите «Выйти» и войдите заново.');
         }
       }
 
@@ -514,6 +612,26 @@
       );
     }
 
+    function TopLeaderboardCard({ title, entries }) {
+      return (
+        <div className="top-card">
+          <div className="top-card-title">{title}</div>
+          <div className="top-list">
+            {(entries || []).length === 0 && <p className="empty-note">Пока нет данных.</p>}
+            {(entries || []).map((item) => (
+              <div key={`${title}-${item.rank}-${item.user_id || item.username}`} className={`top-row medal-${item.rank}`}>
+                <div>
+                  <span className="medal-badge">{MEDAL_LABELS[item.rank] || `#${item.rank}`}</span>
+                  <span className="top-user">{item.username}</span>
+                </div>
+                <span className="top-val">{item.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
     function App() {
       const [theme, setTheme] = useState(() => localStorage.getItem('jarvis_theme') || 'dark');
       const [user, setUser] = useState(null);
@@ -528,8 +646,8 @@
         return params.get('ticket') || '';
       });
 
-      const [scopeTab, setScopeTab] = useState('all'); // all | mine | others
-      const [periodFilter, setPeriodFilter] = useState(''); // today | ''
+      const [scopeTab, setScopeTab] = useState('all');
+      const [periodFilter, setPeriodFilter] = useState('');
       const [calendarDate, setCalendarDate] = useState('');
       const [authorFilter, setAuthorFilter] = useState('');
 
@@ -544,6 +662,12 @@
       const [devQuery, setDevQuery] = useState('');
       const [developers, setDevelopers] = useState([]);
       const [selectedProfile, setSelectedProfile] = useState(null);
+
+      const [leaderboards, setLeaderboards] = useState({
+        subscriptions: [],
+        likes: [],
+        online_time: [],
+      });
 
       const [presenceStats, setPresenceStats] = useState({
         online_users_count: 1,
@@ -573,6 +697,7 @@
         },
       ]);
       const chatEndRef = useRef(null);
+      const detailSectionRef = useRef(null);
 
       useEffect(() => {
         document.body.setAttribute('data-theme', theme);
@@ -591,6 +716,7 @@
             const me = await apiRequest('/auth/me/');
             setUser(me);
             await syncPresence();
+            await loadLeaderboards();
           } catch {
             clearTokens();
             if (pendingSharedTicketId) setAuthMode('register');
@@ -605,12 +731,14 @@
         loadCategories();
         loadTickets();
         loadDevelopers('');
+        loadLeaderboards();
       }, [user, statusFilter, searchQuery, scopeTab, periodFilter, calendarDate, authorFilter]);
 
       useEffect(() => {
         if (!user) return;
         const timer = setInterval(() => {
           syncPresence();
+          loadLeaderboards();
         }, 25000);
         return () => clearInterval(timer);
       }, [user]);
@@ -630,6 +758,17 @@
             total_unique_users_count: Number(stats.total_unique_users_count ?? prev.total_unique_users_count),
             total_unique_devices_count: Number(stats.total_unique_devices_count ?? prev.total_unique_devices_count),
           }));
+        } catch (e) { console.error(e); }
+      }
+
+      async function loadLeaderboards() {
+        try {
+          const data = await apiRequest('/leaderboards/');
+          setLeaderboards({
+            subscriptions: data.subscriptions || [],
+            likes: data.likes || [],
+            online_time: data.online_time || [],
+          });
         } catch (e) { console.error(e); }
       }
 
@@ -658,7 +797,7 @@
           if (pendingSharedTicketId) {
             const target = list.find((item) => String(item.id) === String(pendingSharedTicketId));
             if (target) {
-              selectTicket(target);
+              selectTicket(target, false);
               setPendingSharedTicketId('');
             }
           }
@@ -677,11 +816,16 @@
         } catch (e) { console.error(e); }
       }
 
-      async function selectTicket(ticket) {
+      async function selectTicket(ticket, scrollOnMobile = true) {
         setSelectedTicket(ticket);
         setAiTicketReply('');
         setAiQuestion('');
         setShareNotice('');
+        if (scrollOnMobile && window.innerWidth <= 980 && detailSectionRef.current) {
+          setTimeout(() => {
+            detailSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 60);
+        }
         try {
           const data = await apiRequest(`/tickets/${ticket.id}/comments/`);
           setComments(Array.isArray(data) ? data : data.results || []);
@@ -701,6 +845,7 @@
             ...prev,
             [ticket.id]: { liked: Boolean(res.liked), count: Number(res.likes_count ?? nextCount) },
           }));
+          loadLeaderboards();
         } catch {}
       }
 
@@ -713,6 +858,7 @@
           const res = await apiRequest(`/users/${targetUser.id}/subscribe/`, { method: 'POST' });
           setSubscribedUsers((prev) => ({ ...prev, [targetUser.id]: Boolean(res.subscribed) }));
           loadDevelopers(devQuery);
+          loadLeaderboards();
         } catch {}
       }
 
@@ -745,6 +891,7 @@
           const me = await apiRequest('/auth/me/');
           setUser(me);
           await syncPresence();
+          await loadLeaderboards();
         } catch (err) {
           setAuthError(err.message);
         }
@@ -793,6 +940,7 @@
           await apiRequest(`/tickets/${selectedTicket.id}/`, { method: 'DELETE' });
           setSelectedTicket(null);
           loadTickets();
+          loadLeaderboards();
         } catch (err) { alert(err.message); }
       }
 
@@ -805,7 +953,7 @@
             body: JSON.stringify({ text: commentText }),
           });
           setCommentText('');
-          selectTicket(selectedTicket);
+          selectTicket(selectedTicket, false);
         } catch (err) { alert(err.message); }
       }
 
@@ -944,7 +1092,7 @@
                 {user.username} • {isManager ? 'Разработчик / Поддержка' : 'Клиент'}
               </span>
               <span className="stat-pill">
-                Онлайн: {presenceStats.online_users_count} • Всего людей: {presenceStats.total_unique_users_count} • Устройств: {presenceStats.total_unique_devices_count}
+                Онлайн: {presenceStats.online_users_count} • Людей: {presenceStats.total_unique_users_count} • Устройств: {presenceStats.total_unique_devices_count}
               </span>
             </div>
             <div className="navbar-actions">
@@ -953,7 +1101,7 @@
                 <button type="button" className={`btn btn-secondary ${theme === 'neon' ? 'active-tab' : ''}`} onClick={() => setTheme('neon')}>Неон</button>
                 <button type="button" className={`btn btn-secondary ${theme === 'light' ? 'active-tab' : ''}`} onClick={() => setTheme('light')}>Светлая</button>
               </div>
-              <button className="btn btn-ai" onClick={() => setChatOpen(!chatOpen)}>Чат с Джарвисом</button>
+              <button className="btn btn-ai" onClick={() => setChatOpen(!chatOpen)}>Джарвис</button>
               <button className="btn btn-secondary" onClick={handleLogout}>Выйти</button>
             </div>
           </header>
@@ -962,7 +1110,7 @@
             <div>
               <section className="panel">
                 <div className="panel-header">
-                  <h3>ОБРАЩЕНИЯ ({tickets.length}) • ЛИМИТ: {myTicketsCount}/5</h3>
+                  <h3>ОБРАЩЕНИЯ ({tickets.length}) • {myTicketsCount}/5</h3>
                   <button className="btn btn-primary" onClick={() => setShowCreateModal(!showCreateModal)}>+ Новый</button>
                 </div>
 
@@ -970,7 +1118,7 @@
                   <button type="button" className={`btn btn-secondary ${scopeTab === 'all' ? 'active-tab' : ''}`} onClick={() => { setScopeTab('all'); setAuthorFilter(''); }}>Все тикеты</button>
                   <button type="button" className={`btn btn-secondary ${scopeTab === 'mine' ? 'active-tab' : ''}`} onClick={() => { setScopeTab('mine'); setAuthorFilter(''); }}>Мои тикеты</button>
                   <button type="button" className={`btn btn-secondary ${scopeTab === 'others' ? 'active-tab' : ''}`} onClick={() => { setScopeTab('others'); setAuthorFilter(''); }}>
-                    {isManager ? 'Тикеты других клиентов' : 'Тикеты других'}
+                    {isManager ? 'Другие клиенты' : 'Другие'}
                   </button>
                 </div>
 
@@ -1047,7 +1195,7 @@
 
               <section className="panel">
                 <div className="panel-header">
-                  <h3>ПОИСК РАЗРАБОТЧИКОВ И ПРОФИЛИ</h3>
+                  <h3>РАЗРАБОТЧИКИ И ПРОФИЛИ</h3>
                 </div>
                 <div className="row">
                   <input placeholder="Имя разработчика или пользователя..." value={devQuery} onChange={(e) => { setDevQuery(e.target.value); loadDevelopers(e.target.value); }} />
@@ -1063,7 +1211,7 @@
                           </div>
                           <div className="detail-actions">
                             <button type="button" className="btn btn-secondary" onClick={() => setSelectedProfile(selectedProfile?.id === dev.id ? null : dev)}>
-                              {selectedProfile?.id === dev.id ? 'Скрыть профиль' : 'Профиль'}
+                              {selectedProfile?.id === dev.id ? 'Скрыть' : 'Профиль'}
                             </button>
                             {dev.id !== user.id && (
                               <button type="button" className={`btn btn-secondary ${isSub ? 'active-tab' : ''}`} onClick={(e) => handleToggleSubscribe(dev, e)}>
@@ -1074,7 +1222,7 @@
                         </div>
                         {selectedProfile?.id === dev.id && (
                           <div className="dev-tickets">
-                            <div>Созданные тикеты пользователя {dev.username}:</div>
+                            <div>Тикеты пользователя {dev.username}:</div>
                             {(dev.tickets || []).length === 0 && <span>Тикетов пока нет.</span>}
                             {(dev.tickets || []).map((dt) => (
                               <span key={dt.id} className="dev-ticket-link" onClick={() => { setAuthorFilter(String(dev.id)); loadTickets(); }}>
@@ -1090,13 +1238,24 @@
               </section>
             </div>
 
-            <section className="panel">
+            <section className="panel" ref={detailSectionRef}>
               {shareNotice && <div className="error-box">{shareNotice}</div>}
 
               {!selectedTicket ? (
-                <div className="empty-state">
-                  <div className="ring"></div>
-                  Выберите обращение слева или создайте новое, чтобы увидеть детали и помощь Джарвиса.
+                <div>
+                  <div className="empty-state">
+                    <div className="ring"></div>
+                    Выберите обращение или создайте новое, чтобы увидеть детали и помощь Джарвиса.
+                  </div>
+
+                  <div className="panel-header" style={{ marginTop: 8 }}>
+                    <h3>ТОПЫ ПОЛЬЗОВАТЕЛЕЙ (1 ЗОЛОТО • 2 СЕРЕБРО • 3 БРОНЗА)</h3>
+                  </div>
+                  <div className="tops-grid">
+                    <TopLeaderboardCard title="ТОП ПО ПОДПИСКАМ" entries={leaderboards.subscriptions} />
+                    <TopLeaderboardCard title="ТОП ПО ЛАЙКАМ" entries={leaderboards.likes} />
+                    <TopLeaderboardCard title="ТОП ПО ОНЛАЙН-ВРЕМЕНИ" entries={leaderboards.online_time} />
+                  </div>
                 </div>
               ) : (
                 <div>
@@ -1133,9 +1292,9 @@
                   <div className="detail-desc">{selectedTicket.description}</div>
 
                   <div className="ai-box">
-                    <h4>ПОМОЩЬ ДЖАРВИСА ({isManager ? 'АНАЛИЗ ТИКЕТА И ЧЕРНОВИК ОТВЕТА' : 'ПОШАГОВАЯ ПОДСКАЗКА'})</h4>
+                    <h4>ПОМОЩЬ ДЖАРВИСА ({isManager ? 'АНАЛИЗ И ОТВЕТ' : 'ПОДСКАЗКА'})</h4>
                     <div className="row wrap-sm">
-                      <input placeholder="Дополнительный вопрос для Джарвиса (необязательно)..." value={aiQuestion} onChange={(e) => setAiQuestion(e.target.value)} />
+                      <input placeholder="Дополнительный вопрос для Джарвиса..." value={aiQuestion} onChange={(e) => setAiQuestion(e.target.value)} />
                       <button className="btn btn-ai" onClick={handleAskTicketAI} disabled={aiTicketLoading} style={{ whiteSpace: 'nowrap' }}>
                         {aiTicketLoading ? 'Думает...' : 'Спросить ИИ'}
                       </button>
@@ -1145,7 +1304,7 @@
                         <div className="ai-reply">{aiTicketReply}</div>
                         {isManager && (
                           <button className="btn btn-secondary" style={{ marginTop: 10 }} onClick={() => setCommentText(aiTicketReply)}>
-                            Вставить в поле комментария
+                            Вставить в комментарий
                           </button>
                         )}
                       </div>
@@ -1172,6 +1331,12 @@
                     <input placeholder="Написать комментарий..." value={commentText} onChange={(e) => setCommentText(e.target.value)} />
                     <button className="btn btn-primary">Отправить</button>
                   </form>
+
+                  <div className="tops-grid">
+                    <TopLeaderboardCard title="ТОП ПО ПОДПИСКАМ" entries={leaderboards.subscriptions} />
+                    <TopLeaderboardCard title="ТОП ПО ЛАЙКАМ" entries={leaderboards.likes} />
+                    <TopLeaderboardCard title="ТОП ПО ОНЛАЙН-ВРЕМЕНИ" entries={leaderboards.online_time} />
+                  </div>
                 </div>
               )}
             </section>
@@ -1215,7 +1380,7 @@
                 <button type="button" className="quick-btn" onClick={() => processJarvisMessage('Помоги разобраться с ошибкой')}>Разобрать ошибку</button>
               </div>
               <form className="jarvis-input" onSubmit={handleSendChat}>
-                <input placeholder="Спросите Джарвиса или введите /help..." value={chatInput} onChange={(e) => setChatInput(e.target.value)} />
+                <input placeholder="Спросите Джарвиса или /help..." value={chatInput} onChange={(e) => setChatInput(e.target.value)} />
                 <button className="btn btn-primary send-btn" disabled={chatLoading} aria-label="Отправить">→</button>
               </form>
             </div>
@@ -1227,4 +1392,4 @@
     ReactDOM.createRoot(document.getElementById('root')).render(<App />);
   </script>
 </body>
-</html
+</html>
