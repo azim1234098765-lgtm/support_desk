@@ -27,11 +27,14 @@ from .permissions import IsSupportManagerOrOwner
 User = get_user_model()
 MAX_TICKETS_PER_USER = 5
 ONLINE_WINDOW_SECONDS = 120
+MAX_PING_DELTA_SECONDS = 60
 
 _FALLBACK_SUBSCRIPTIONS = {}
 _FALLBACK_UNIQUE_DEVICES = set()
 _FALLBACK_UNIQUE_USERS = set()
 _FALLBACK_ONLINE_LAST_SEEN = {}
+_FALLBACK_ONLINE_SECONDS = {}
+_FALLBACK_TICKET_LIKES = {}
 
 READY_ANSWERS = {
     "ticket_guide": (
@@ -76,6 +79,10 @@ READY_ANSWERS = {
         "• Оплата и вход — подскажу базовые шаги."
     ),
 }
+
+
+def _is_manager(user) -> bool:
+    return getattr(user, "role", None) == "manager"
 
 
 def _match_ready_answer(text: str, user=None) -> str | None:
@@ -156,6 +163,33 @@ def _get_subscriptions_for(user_id: int) -> set[int]:
     return _FALLBACK_SUBSCRIPTIONS.setdefault(user_id, set())
 
 
+def _get_ticket_likes_set(ticket_id: int) -> set[int]:
+    return _FALLBACK_TICKET_LIKES.setdefault(ticket_id, set())
+
+
+def _record_activity(user_id: int, now_ts: float) -> None:
+    prev_ts = _FALLBACK_ONLINE_LAST_SEEN.get(user_id)
+    if prev_ts is not None:
+        delta = now_ts - prev_ts
+        if 0 < delta <= MAX_PING_DELTA_SECONDS:
+            _FALLBACK_ONLINE_SECONDS[user_id] = _FALLBACK_ONLINE_SECONDS.get(user_id, 0.0) + delta
+    else:
+        _FALLBACK_ONLINE_SECONDS.setdefault(user_id, 5.0)
+    _FALLBACK_ONLINE_LAST_SEEN[user_id] = now_ts
+    _FALLBACK_UNIQUE_USERS.add(user_id)
+
+
+def _format_duration(seconds_val: float) -> str:
+    total = max(0, int(seconds_val))
+    mins, secs = divmod(total, 60)
+    hours, mins = divmod(mins, 60)
+    if hours > 0:
+        return f"{hours} ч {mins} мин"
+    if mins > 0:
+        return f"{mins} мин {secs} сек"
+    return f"{secs} сек"
+
+
 def _presence_snapshot(now_ts: float) -> dict:
     active_user_ids = {
         uid for uid, seen_ts in _FALLBACK_ONLINE_LAST_SEEN.items()
@@ -165,6 +199,70 @@ def _presence_snapshot(now_ts: float) -> dict:
         "online_users_count": len(active_user_ids),
         "total_unique_users_count": len(_FALLBACK_UNIQUE_USERS),
         "total_unique_devices_count": len(_FALLBACK_UNIQUE_DEVICES),
+    }
+
+
+def _build_leaderboards() -> dict:
+    users_by_id = {u.id: u.username for u in User.objects.all()}
+
+    followers_map = {uid: 0 for uid in users_by_id}
+    for _subscriber_id, targets in _FALLBACK_SUBSCRIPTIONS.items():
+        for target_id in targets:
+            followers_map[target_id] = followers_map.get(target_id, 0) + 1
+
+    top_subscriptions = [
+        {
+            "rank": idx + 1,
+            "user_id": uid,
+            "username": users_by_id.get(uid, f"user_{uid}"),
+            "count": cnt,
+            "label": f"{cnt} подп.",
+        }
+        for idx, (uid, cnt) in enumerate(
+            sorted(followers_map.items(), key=lambda item: (-item[1], users_by_id.get(item[0], "")))[:3]
+        )
+    ]
+
+    likes_by_author = {uid: 0 for uid in users_by_id}
+    for ticket in Ticket.objects.select_related("author").all():
+        author_id = ticket.author_id
+        if hasattr(ticket, "likes"):
+            t_likes = ticket.likes.count()
+        else:
+            t_likes = len(_get_ticket_likes_set(ticket.id))
+        likes_by_author[author_id] = likes_by_author.get(author_id, 0) + t_likes
+
+    top_likes = [
+        {
+            "rank": idx + 1,
+            "user_id": uid,
+            "username": users_by_id.get(uid, f"user_{uid}"),
+            "count": cnt,
+            "label": f"{cnt} лайков",
+        }
+        for idx, (uid, cnt) in enumerate(
+            sorted(likes_by_author.items(), key=lambda item: (-item[1], users_by_id.get(item[0], "")))[:3]
+        )
+    ]
+
+    online_time_map = {uid: _FALLBACK_ONLINE_SECONDS.get(uid, 0.0) for uid in users_by_id}
+    top_online_time = [
+        {
+            "rank": idx + 1,
+            "user_id": uid,
+            "username": users_by_id.get(uid, f"user_{uid}"),
+            "seconds": round(sec, 1),
+            "label": _format_duration(sec),
+        }
+        for idx, (uid, sec) in enumerate(
+            sorted(online_time_map.items(), key=lambda item: (-item[1], users_by_id.get(item[0], "")))[:3]
+        )
+    ]
+
+    return {
+        "subscriptions": top_subscriptions,
+        "likes": top_likes,
+        "online_time": top_online_time,
     }
 
 
@@ -197,18 +295,17 @@ class TicketViewSet(viewsets.ModelViewSet):
         if getattr(self, "swagger_fake_view", False) or not self.request.user.is_authenticated:
             return Ticket.objects.none()
 
-        qs = Ticket.objects.all().order_by("-created_at", "-id")
-        scope = self.request.query_params.get("scope")
+        user = self.request.user
+        if _is_manager(user):
+            qs = Ticket.objects.all().order_by("-created_at", "-id")
+        else:
+            qs = Ticket.objects.filter(author=user).order_by("-created_at", "-id")
+
         author_id = self.request.query_params.get("author")
         date_str = self.request.query_params.get("date")
         period = self.request.query_params.get("period")
 
-        if scope == "mine":
-            qs = qs.filter(author=self.request.user)
-        elif scope == "others":
-            qs = qs.exclude(author=self.request.user)
-
-        if author_id:
+        if author_id and _is_manager(user):
             qs = qs.filter(author_id=author_id)
 
         now = timezone.localtime(timezone.now())
@@ -236,26 +333,33 @@ class TicketViewSet(viewsets.ModelViewSet):
 
     def perform_destroy(self, instance):
         user = self.request.user
-        if user.role != "support_manager" and instance.status != "new":
+        if not _is_manager(user) and instance.status != "new":
             raise PermissionDenied("Можно удалять обращения только со статусом «новое».")
         instance.delete()
 
     @action(detail=True, methods=["post"], url_path="like")
     def toggle_like(self, request, pk=None):
         ticket = self.get_object()
-        if not hasattr(ticket, "likes"):
-            return Response(
-                {"error": "Поле likes не добавлено в модель Ticket."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-        if ticket.likes.filter(id=request.user.id).exists():
-            ticket.likes.remove(request.user)
-            liked = False
+        if hasattr(ticket, "likes"):
+            if ticket.likes.filter(id=request.user.id).exists():
+                ticket.likes.remove(request.user)
+                liked = False
+            else:
+                ticket.likes.add(request.user)
+                liked = True
+            count = ticket.likes.count()
         else:
-            ticket.likes.add(request.user)
-            liked = True
+            likes_set = _get_ticket_likes_set(ticket.id)
+            if request.user.id in likes_set:
+                likes_set.remove(request.user.id)
+                liked = False
+            else:
+                likes_set.add(request.user.id)
+                liked = True
+            count = len(likes_set)
+
         return Response(
-            {"liked": liked, "likes_count": ticket.likes.count()},
+            {"liked": liked, "likes_count": count},
             status=status.HTTP_200_OK,
         )
 
@@ -339,9 +443,8 @@ class UniqueDeviceTrackView(APIView):
         now_ts = time.time()
         user_id = request.user.id
         is_new_user = user_id not in _FALLBACK_UNIQUE_USERS
-        _FALLBACK_UNIQUE_USERS.add(user_id)
         _FALLBACK_UNIQUE_DEVICES.add(f"{user_id}:{device_id}")
-        _FALLBACK_ONLINE_LAST_SEEN[user_id] = now_ts
+        _record_activity(user_id, now_ts)
 
         snap = _presence_snapshot(now_ts)
         return Response(
@@ -354,31 +457,39 @@ class UniqueDeviceTrackView(APIView):
 
     def get(self, request):
         now_ts = time.time()
-        user_id = request.user.id
-        _FALLBACK_UNIQUE_USERS.add(user_id)
-        _FALLBACK_ONLINE_LAST_SEEN[user_id] = now_ts
+        _record_activity(request.user.id, now_ts)
         return Response(_presence_snapshot(now_ts), status=status.HTTP_200_OK)
+
+
+class LeaderboardsView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        _record_activity(request.user.id, time.time())
+        return Response(_build_leaderboards(), status=status.HTTP_200_OK)
 
 
 class CommentViewSet(viewsets.ModelViewSet):
     serializer_class = CommentSerializer
     permission_classes = [permissions.IsAuthenticated]
 
+    def _get_allowed_ticket(self):
+        ticket_id = self.kwargs.get("ticket_id")
+        ticket = get_object_or_404(Ticket, id=ticket_id)
+        user = self.request.user
+        if not _is_manager(user) and ticket.author != user:
+            raise PermissionDenied("Нет доступа к комментариям этого обращения.")
+        return ticket
+
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False) or not self.request.user.is_authenticated:
             return Comment.objects.none()
-        ticket_id = self.kwargs.get("ticket_id")
-        return Comment.objects.filter(ticket_id=ticket_id)
+        ticket = self._get_allowed_ticket()
+        return Comment.objects.filter(ticket=ticket).order_by("created_at")
 
     def perform_create(self, serializer):
-        ticket_id = self.kwargs.get("ticket_id")
-        ticket = get_object_or_404(Ticket, id=ticket_id)
-
-        user = self.request.user
-        if user.role != "support_manager" and ticket.author != user:
-            raise PermissionDenied("Нет доступа к этому обращению.")
-
-        serializer.save(author=user, ticket=ticket)
+        ticket = self._get_allowed_ticket()
+        serializer.save(author=self.request.user, ticket=ticket)
 
 
 class TicketAIAssistView(APIView):
@@ -392,7 +503,7 @@ class TicketAIAssistView(APIView):
         ticket = get_object_or_404(Ticket, id=ticket_id)
         user = request.user
 
-        if user.role != "support_manager" and ticket.author != user:
+        if not _is_manager(user) and ticket.author != user:
             raise PermissionDenied("Нет доступа к этому обращению.")
 
         user_question = (request.data.get("question") or "").strip()
@@ -406,7 +517,7 @@ class TicketAIAssistView(APIView):
             or "Комментариев пока нет."
         )
 
-        if user.role == "support_manager":
+        if _is_manager(user):
             role_instruction = (
                 "Ты — Джарвис, умный ИИ-помощник менеджера техподдержки. "
                 "Проанализируй тикет, определи суть проблемы и предложи вежливый, чёткий вариант ответа клиенту."
