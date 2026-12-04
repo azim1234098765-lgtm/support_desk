@@ -1,18 +1,5 @@
 from pathlib import Path
 from django.contrib import admin
-from django.http import HttpResponse
-from django.urls import include, path
-from drf_spectacular.views import (
-    SpectacularAPIView,
-    SpectacularRedocView,
-    SpectacularSwaggerView,
-)
-
-BASE_DIR = Path(__file__).resolve().parent.parent
-
-
-from pathlib import Path
-from django.contrib import admin
 from django.http import FileResponse, Http404, HttpResponse
 from django.urls import include, path
 from drf_spectacular.views import (
@@ -49,6 +36,11 @@ urlpatterns = [
         "api/schema/swagger-ui/",
         SpectacularSwaggerView.as_view(url_name="schema"),
         name="swagger-ui",
+    ),
+    path(
+        "api/docs/",
+        SpectacularSwaggerView.as_view(url_name="schema"),
+        name="swagger-ui-docs",
     ),
     path(
         "api/schema/redoc/",
